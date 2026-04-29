@@ -62,3 +62,17 @@ struct EPGProgram: Codable, Identifiable, Sendable {
 
     var duration: TimeInterval { endTime.timeIntervalSince(startTime) }
 }
+
+struct EPGData: Codable, Identifiable, Sendable {
+    let id: Int
+    let tvgID: String?
+    let name: String?
+    let iconURL: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case tvgID = "tvg_id"
+        case name
+        case iconURL = "icon_url"
+    }
+}

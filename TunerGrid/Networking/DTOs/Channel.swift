@@ -7,6 +7,7 @@ struct Channel: Codable, Identifiable, Sendable, Hashable {
     let uuid: String
     let logoID: Int?
     let tvgID: String?
+    let epgDataID: Int?
     let isAdult: Bool
     let streams: [Int]
 
@@ -17,6 +18,7 @@ struct Channel: Codable, Identifiable, Sendable, Hashable {
         uuid: String,
         logoID: Int?,
         tvgID: String?,
+        epgDataID: Int? = nil,
         isAdult: Bool,
         streams: [Int]
     ) {
@@ -26,6 +28,7 @@ struct Channel: Codable, Identifiable, Sendable, Hashable {
         self.uuid = uuid
         self.logoID = logoID
         self.tvgID = tvgID
+        self.epgDataID = epgDataID
         self.isAdult = isAdult
         self.streams = streams
     }
@@ -37,6 +40,7 @@ struct Channel: Codable, Identifiable, Sendable, Hashable {
         case uuid
         case logoID = "logo_id"
         case tvgID = "tvg_id"
+        case epgDataID = "epg_data_id"
         case isAdult = "is_adult"
         case streams
     }
@@ -49,6 +53,7 @@ struct Channel: Codable, Identifiable, Sendable, Hashable {
         uuid = try container.decode(String.self, forKey: .uuid)
         logoID = try container.decodeIfPresent(Int.self, forKey: .logoID)
         tvgID = try container.decodeIfPresent(String.self, forKey: .tvgID)
+        epgDataID = try container.decodeIfPresent(Int.self, forKey: .epgDataID)
         isAdult = try container.decode(Bool.self, forKey: .isAdult)
         streams = try container.decode([Int].self, forKey: .streams)
     }
@@ -61,6 +66,7 @@ struct Channel: Codable, Identifiable, Sendable, Hashable {
         try container.encode(uuid, forKey: .uuid)
         try container.encodeIfPresent(logoID, forKey: .logoID)
         try container.encodeIfPresent(tvgID, forKey: .tvgID)
+        try container.encodeIfPresent(epgDataID, forKey: .epgDataID)
         try container.encode(isAdult, forKey: .isAdult)
         try container.encode(streams, forKey: .streams)
     }

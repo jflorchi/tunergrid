@@ -29,7 +29,7 @@ struct DispatcharrClient: Sendable {
         return (tokens.access, tokens.refresh)
     }
 
-    func refreshAccessToken(serverURL: URL, refreshToken: String) async throws -> String {
+    func refreshAccessToken(serverURL: URL, refreshToken: String) async throws -> (access: String, refresh: String?) {
         guard let url = Endpoint.tokenRefresh.url(baseURL: serverURL) else {
             throw DispatcharrError.invalidURL
         }
@@ -44,15 +44,21 @@ struct DispatcharrClient: Sendable {
 
         struct RefreshResponse: Decodable {
             let access: String
+            let refresh: String?
         }
 
-        return try makeDecoder().decode(RefreshResponse.self, from: data).access
+        let tokens = try makeDecoder().decode(RefreshResponse.self, from: data)
+        return (tokens.access, tokens.refresh)
     }
 
     // MARK: - Channels
 
     func fetchChannels(serverURL: URL, token: String) async throws -> [Channel] {
         try await getList(endpoint: .channels, serverURL: serverURL, token: token)
+    }
+
+    func fetchEPGData(serverURL: URL, token: String) async throws -> [EPGData] {
+        try await getList(endpoint: .epgData, serverURL: serverURL, token: token)
     }
 
     // MARK: - EPG

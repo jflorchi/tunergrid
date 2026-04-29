@@ -27,6 +27,24 @@ struct DispatcharrClientTests {
         }
     }
 
+    @Test("refreshAccessToken returns access token")
+    func refreshAccessToken() async throws {
+        let mock = MockHTTPClient.responding(json: #"{"access":"new-access"}"#, to: baseURL)
+        let client = DispatcharrClient(session: mock)
+        let tokens = try await client.refreshAccessToken(serverURL: baseURL, refreshToken: "refresh")
+        #expect(tokens.access == "new-access")
+        #expect(tokens.refresh == nil)
+    }
+
+    @Test("refreshAccessToken returns rotated refresh token")
+    func refreshAccessTokenRotatedRefresh() async throws {
+        let mock = MockHTTPClient.responding(json: #"{"access":"new-access","refresh":"new-refresh"}"#, to: baseURL)
+        let client = DispatcharrClient(session: mock)
+        let tokens = try await client.refreshAccessToken(serverURL: baseURL, refreshToken: "old-refresh")
+        #expect(tokens.access == "new-access")
+        #expect(tokens.refresh == "new-refresh")
+    }
+
     // MARK: - fetchChannels
 
     @Test("fetchChannels decodes flat array")
@@ -43,6 +61,7 @@ struct DispatcharrClientTests {
         #expect(channels.count == 2)
         #expect(channels[0].name == "BBC One")
         #expect(channels[0].tvgID == "bbc1")
+        #expect(channels[0].epgDataID == nil)
     }
 
     @Test("fetchChannels decodes DRF paginated response")
@@ -62,6 +81,35 @@ struct DispatcharrClientTests {
         let channels = try await client.fetchChannels(serverURL: baseURL, token: token)
         #expect(channels.count == 1)
         #expect(channels[0].id == 5)
+    }
+
+    @Test("fetchChannels decodes persisted EPG data assignment")
+    func fetchChannelsDecodesEPGDataID() async throws {
+        let json = #"""
+        [
+          {"id":1,"name":"BBC One","channel_number":1.0,"uuid":"aaaa","logo_id":null,"tvg_id":null,"tvc_guide_stationid":null,"epg_data_id":99,"streams":[],"stream_profile_id":null,"user_level":0,"is_adult":false,"auto_created":false,"auto_created_by":null,"auto_created_by_name":""}
+        ]
+        """#
+        let mock = MockHTTPClient.responding(json: json, to: baseURL)
+        let client = DispatcharrClient(session: mock)
+        let channels = try await client.fetchChannels(serverURL: baseURL, token: token)
+        #expect(channels[0].epgDataID == 99)
+        #expect(channels[0].tvgID == nil)
+    }
+
+    @Test("fetchEPGData decodes EPG records")
+    func fetchEPGData() async throws {
+        let json = #"""
+        [
+          {"id":99,"tvg_id":"bbc1","name":"BBC One","icon_url":"https://example.com/bbc.png","epg_source":1}
+        ]
+        """#
+        let mock = MockHTTPClient.responding(json: json, to: baseURL)
+        let client = DispatcharrClient(session: mock)
+        let epgData = try await client.fetchEPGData(serverURL: baseURL, token: token)
+        #expect(epgData.count == 1)
+        #expect(epgData[0].id == 99)
+        #expect(epgData[0].tvgID == "bbc1")
     }
 
     @Test("fetchChannels throws .serverError on 500")

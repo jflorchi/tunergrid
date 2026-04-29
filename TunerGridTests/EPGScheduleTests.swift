@@ -51,4 +51,24 @@ struct EPGScheduleTests {
 
         #expect(keys == ["station.id", "abcd"])
     }
+
+    @Test("channel EPG keys include assigned EPG data tvg id")
+    func channelEPGKeysIncludeAssignedEPGData() {
+        let channel = Channel(
+            id: 1,
+            name: "Test",
+            channelNumber: nil,
+            uuid: "abcd",
+            logoID: nil,
+            tvgID: nil,
+            epgDataID: 99,
+            isAdult: false,
+            streams: []
+        )
+        let epgData = EPGData(id: 99, tvgID: " Station.ID ", name: "Station", iconURL: nil)
+
+        let keys = Set(EPGSchedule.epgKeys(for: channel, epgData: epgData))
+
+        #expect(keys == ["station.id", "abcd"])
+    }
 }

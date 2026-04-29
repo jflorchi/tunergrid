@@ -19,6 +19,7 @@ struct EPGGuideView: View {
     @Environment(AuthManager.self) private var authManager
     @State private var channels:          [Channel]              = []
     @State private var byTvgID:           [String: [EPGProgram]] = [:]
+    @State private var epgDataByID:       [Int: EPGData]         = [:]
     @State private var isLoading          = false
     @State private var errorMessage:      String?
     @State private var now                = Date()
@@ -254,7 +255,7 @@ struct EPGGuideView: View {
 
     private func programs(for channel: Channel) -> [EPGProgram] {
         var programs: [EPGProgram] = []
-        for key in EPGSchedule.epgKeys(for: channel) {
+        for key in EPGSchedule.epgKeys(for: channel, epgData: channel.epgDataID.flatMap { epgDataByID[$0] }) {
             programs.append(contentsOf: byTvgID[key] ?? [])
         }
         return programs.sorted { $0.startTime < $1.startTime }
@@ -285,6 +286,17 @@ struct EPGGuideView: View {
     private func fetch(serverURL: URL, token: String) async throws {
         channels = try await client.fetchChannels(serverURL: serverURL, token: token)
             .sorted(by: Self.channelSort)
+        do {
+            epgDataByID = Dictionary(
+                uniqueKeysWithValues: try await client.fetchEPGData(serverURL: serverURL, token: token)
+                    .map { ($0.id, $0) }
+            )
+        } catch let error as DispatcharrError {
+            if case .unauthorized = error { throw error }
+            epgDataByID = [:]
+        } catch {
+            epgDataByID = [:]
+        }
 
         let pgms: [EPGProgram]
         do {

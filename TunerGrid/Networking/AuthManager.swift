@@ -9,6 +9,8 @@ final class AuthManager {
 
     private let accessTokenKey  = "io.paratek.tunergrid.auth.access"
     private let refreshTokenKey = "io.paratek.tunergrid.auth.refresh"
+    private let usernameKey     = "io.paratek.tunergrid.auth.username"
+    private let passwordKey     = "io.paratek.tunergrid.auth.password"
     private let serverURLDefaultsKey = "io.paratek.tunergrid.serverURL"
 
     init() {
@@ -23,16 +25,36 @@ final class AuthManager {
         readKeychain(key: refreshTokenKey)
     }
 
-    func signIn(serverURL: URL, accessToken: String, refreshToken: String) throws {
+    private var storedUsername: String? {
+        readKeychain(key: usernameKey)
+    }
+
+    private var storedPassword: String? {
+        readKeychain(key: passwordKey)
+    }
+
+    func signIn(
+        serverURL: URL,
+        accessToken: String,
+        refreshToken: String,
+        username: String? = nil,
+        password: String? = nil
+    ) throws {
         do {
             try writeKeychain(key: accessTokenKey, value: accessToken)
             try writeKeychain(key: refreshTokenKey, value: refreshToken)
+            if let username, let password {
+                try writeKeychain(key: usernameKey, value: username)
+                try writeKeychain(key: passwordKey, value: password)
+            }
             self.serverURL = serverURL
             UserDefaults.standard.set(serverURL.absoluteString, forKey: serverURLDefaultsKey)
             isAuthenticated = true
         } catch {
             deleteKeychain(key: accessTokenKey)
             deleteKeychain(key: refreshTokenKey)
+            deleteKeychain(key: usernameKey)
+            deleteKeychain(key: passwordKey)
             UserDefaults.standard.removeObject(forKey: serverURLDefaultsKey)
             self.serverURL = nil
             isAuthenticated = false
@@ -45,27 +67,40 @@ final class AuthManager {
         isAuthenticated = true
     }
 
+    func updateRefreshToken(_ refreshToken: String) throws {
+        try writeKeychain(key: refreshTokenKey, value: refreshToken)
+        isAuthenticated = true
+    }
+
     func refreshAccessToken(using client: DispatcharrClient = DispatcharrClient()) async throws -> String {
-        guard let serverURL, let refreshToken else {
+        guard let serverURL else {
             throw DispatcharrError.unauthorized(nil)
         }
 
+        guard let refreshToken else {
+            return try await reauthenticate(using: client, serverURL: serverURL)
+        }
+
         do {
-            let accessToken = try await client.refreshAccessToken(
+            let tokens = try await client.refreshAccessToken(
                 serverURL: serverURL,
                 refreshToken: refreshToken
             )
-            try updateAccessToken(accessToken)
-            return accessToken
+            try updateAccessToken(tokens.access)
+            if let refreshToken = tokens.refresh {
+                try updateRefreshToken(refreshToken)
+            }
+            return tokens.access
         } catch DispatcharrError.unauthorized {
-            signOut()
-            throw DispatcharrError.unauthorized("Your session expired. Please sign in again.")
+            return try await reauthenticate(using: client, serverURL: serverURL)
         }
     }
 
     func signOut() {
         deleteKeychain(key: accessTokenKey)
         deleteKeychain(key: refreshTokenKey)
+        deleteKeychain(key: usernameKey)
+        deleteKeychain(key: passwordKey)
         UserDefaults.standard.removeObject(forKey: serverURLDefaultsKey)
         serverURL = nil
         isAuthenticated = false
@@ -80,6 +115,32 @@ final class AuthManager {
         else { return }
         serverURL = url
         isAuthenticated = true
+    }
+
+    private func reauthenticate(using client: DispatcharrClient, serverURL: URL) async throws -> String {
+        guard let username = storedUsername, let password = storedPassword else {
+            signOut()
+            throw DispatcharrError.unauthorized("Your session expired. Please sign in again.")
+        }
+
+        do {
+            let tokens = try await client.authenticate(
+                serverURL: serverURL,
+                username: username,
+                password: password
+            )
+            try signIn(
+                serverURL: serverURL,
+                accessToken: tokens.access,
+                refreshToken: tokens.refresh,
+                username: username,
+                password: password
+            )
+            return tokens.access
+        } catch DispatcharrError.unauthorized {
+            signOut()
+            throw DispatcharrError.unauthorized("Your saved credentials are no longer valid. Please sign in again.")
+        }
     }
 
     // MARK: - Keychain

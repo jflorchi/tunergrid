@@ -165,7 +165,13 @@ struct OnboardingView: View {
                 username: username,
                 password: password
             )
-            try authManager.signIn(serverURL: serverURL, accessToken: tokens.access, refreshToken: tokens.refresh)
+            try authManager.signIn(
+                serverURL: serverURL,
+                accessToken: tokens.access,
+                refreshToken: tokens.refresh,
+                username: username,
+                password: password
+            )
         } catch {
             errorMessage = (error as? DispatcharrError)?.errorDescription ?? error.localizedDescription
         }

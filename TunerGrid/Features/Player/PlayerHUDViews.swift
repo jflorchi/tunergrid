@@ -167,10 +167,6 @@ final class ChannelHUDView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    deinit {
-        hideTimer?.invalidate()
-    }
-
     func show(channel: Channel) {
         if let number = channel.channelNumber {
             numberLabel.text = "CH \(ChannelFormatting.numberLabel(number))"
@@ -232,10 +228,6 @@ final class StreamInfoHUDView: UIView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
-
-    deinit {
-        hideTimer?.invalidate()
-    }
 
     func show(resolution: String, fps: String?) {
         resLabel.text = resolution

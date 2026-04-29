@@ -70,9 +70,13 @@ enum EPGSchedule {
         value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    static func epgKeys(for channel: Channel) -> [String] {
+    static func epgKeys(for channel: Channel, epgData: EPGData? = nil) -> [String] {
         var keys: [String] = []
         if let tvgID = channel.tvgID {
+            let key = normalizedEPGKey(tvgID)
+            if !key.isEmpty { keys.append(key) }
+        }
+        if let tvgID = epgData?.tvgID {
             let key = normalizedEPGKey(tvgID)
             if !key.isEmpty { keys.append(key) }
         }
