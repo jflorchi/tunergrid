@@ -8,6 +8,11 @@ private struct PlaybackRequest: Identifiable {
     var id: Int { channel.id }
 }
 
+private struct ActivePlayback: Identifiable {
+    let channelIndex: Int
+    var id: Int { channelIndex }
+}
+
 private struct ProgramFocusTarget: Hashable {
     let channelID: Channel.ID
     let slotID: TimeInterval
@@ -24,6 +29,10 @@ struct EPGGuideView: View {
     @State private var errorMessage:      String?
     @State private var now                = Date()
     @State private var playback:          PlaybackRequest?
+    @State private var activePlayback:    ActivePlayback?
+    @State private var isMiniPlayerVisible = false
+    @State private var pendingMiniPlayerChannel: Channel?
+    @State private var isPromotingMiniPlayerToFullScreen = false
     @State private var focusedChannelID:   Channel.ID?
     @State private var dismissedChannelID: Channel.ID?
     @State private var lastWatchedChannel: Channel?
@@ -31,6 +40,7 @@ struct EPGGuideView: View {
     @State private var guideFocusTime: Date?
     @State private var preservingVerticalFocusTime = false
     @FocusState private var focusedProgramTarget: ProgramFocusTarget?
+    @FocusState private var isFullScreenPlayerFocused: Bool
 
     private let client = DispatcharrClient()
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
@@ -45,16 +55,41 @@ struct EPGGuideView: View {
         CGFloat(TV.totalSlots) * TV.slotW
     }
     var body: some View {
-        ZStack {
-            TV.bg.ignoresSafeArea()
-            if isLoading && channels.isEmpty {
-                LoadingView()
-            } else if let error = errorMessage, channels.isEmpty {
-                ErrorView(message: error) { Task { await load() } }
-            } else {
-                guideLayout
+        GeometryReader { proxy in
+            ZStack {
+                TV.bg.ignoresSafeArea()
+                if isLoading && channels.isEmpty {
+                    LoadingView()
+                } else if let error = errorMessage, channels.isEmpty {
+                    ErrorView(message: error) { Task { await load() } }
+                } else {
+                    guideLayout
+                }
+                if let playback {
+                    fullScreenPlayer(for: playback, in: proxy.size)
+                        .zIndex(10)
+                        .transition(fullScreenToMiniTransition(in: proxy.size))
+                        .focusable(true)
+                        .focused($isFullScreenPlayerFocused)
+                        .onAppear {
+                            isFullScreenPlayerFocused = true
+                        }
+                        .onMoveCommand { direction in
+                            switch direction {
+                            case .up:
+                                changeFullScreenChannel(by: -1)
+                            case .down:
+                                changeFullScreenChannel(by: +1)
+                            default:
+                                break
+                            }
+                        }
+                }
             }
+            .animation(.snappy(duration: 0.42, extraBounce: 0), value: playback?.id)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .ignoresSafeArea()
         .task { await load() }
         .onReceive(ticker) { now = $0 }
         .onChange(of: windowStart) { _, _ in
@@ -63,44 +98,87 @@ struct EPGGuideView: View {
         .onChange(of: focusedProgramTarget) { _, target in
             handleProgramFocusChange(target)
         }
-        .fullScreenCover(item: $playback, onDismiss: {
-            guard let ch = lastWatchedChannel else { return }
-            focusedChannelID   = ch.id
-            dismissedChannelID = ch.id
-            restoreFocusTarget = focusTarget(for: ch)
-            lastWatchedChannel = nil
-        }) { req in
-            let serverURL = authManager.serverURL
-            PlayerView(
-                channels:      channels,
-                initialIndex:  req.channelIndex,
-                urlForChannel: { ch in
-                    guard let serverURL else { return nil }
-                    return client.tsStreamURL(channel: ch, serverURL: serverURL)
-                },
-                onChannelChange: { channel in
+        .onChange(of: playback?.id) { _, id in
+            isFullScreenPlayerFocused = id != nil
+        }
+        .onExitCommand {
+            if playback != nil {
+                dismissFullScreenToMiniPlayer()
+            } else if isMiniPlayerVisible {
+                clearPlayback()
+            }
+        }
+    }
+
+    private func fullScreenPlayer(for req: PlaybackRequest, in size: CGSize) -> some View {
+        let serverURL = authManager.serverURL
+        return PlayerView(
+            channels:      channels,
+            initialIndex:  req.channelIndex,
+            urlForChannel: { ch in
+                guard let serverURL else { return nil }
+                return client.tsStreamURL(channel: ch, serverURL: serverURL)
+            },
+            onChannelChange: { channel in
+                DispatchQueue.main.async {
+                    isPromotingMiniPlayerToFullScreen = false
                     lastWatchedChannel = channel
-                },
-                onDismiss: { channel in
+                    if let idx = channels.firstIndex(where: { $0.id == channel.id }),
+                       playback?.channel.id != channel.id {
+                        activePlayback = ActivePlayback(channelIndex: idx)
+                        playback = PlaybackRequest(channelIndex: idx, channel: channel)
+                    }
+                }
+            },
+            onDismiss: { channel in
+                DispatchQueue.main.async {
                     lastWatchedChannel = channel
                 }
-            )
-            .ignoresSafeArea()
-        }
+            },
+            onBackToGuide: { channel in
+                DispatchQueue.main.async {
+                    lastWatchedChannel = channel
+                    withAnimation(.snappy(duration: 0.42, extraBounce: 0)) {
+                        showMiniPlayer(for: channel)
+                        playback = nil
+                    }
+                }
+            },
+            onChannelNavigationRequest: nil,
+            interceptMenuForGuide: true,
+            preservePlaybackOnDismiss: false,
+            allowsChannelNavigation: true
+        )
+        .frame(width: size.width, height: size.height)
+        .background(.black)
+        .ignoresSafeArea()
+    }
+
+    private func fullScreenToMiniTransition(in size: CGSize) -> AnyTransition {
+        let miniWidth: CGFloat = 560
+        let miniHeight: CGFloat = 315
+        let scale = min(miniWidth / max(size.width, 1), miniHeight / max(size.height, 1))
+        return .asymmetric(
+            insertion: .opacity,
+            removal: .scale(scale: scale, anchor: .topTrailing)
+                .combined(with: .opacity)
+        )
     }
 
     // MARK: - Guide layout
 
     private var guideLayout: some View {
         GeometryReader { proxy in
-            guideContent(in: proxy.size)
+            VStack(spacing: 0) {
+                topPane(height: max(proxy.size.height / 3, 1))
+                guideContent(in: CGSize(width: proxy.size.width, height: max((proxy.size.height * 2) / 3, 1)))
+            }
         }
         .ignoresSafeArea()
     }
 
     private func guideContent(in size: CGSize) -> some View {
         VStack(spacing: 0) {
-            topBar
             ScrollViewReader { vertProxy in
                 ScrollView(.vertical, showsIndicators: false) {
                     HStack(spacing: 0) {
@@ -155,11 +233,109 @@ struct EPGGuideView: View {
         }
         .frame(
             width: max(size.width - TV.screenInset * 2, 1),
-            height: max(size.height - TV.verticalInset * 2, 1)
+            height: max(size.height - TV.verticalInset, 1)
         )
         .padding(.horizontal, TV.screenInset)
-        .padding(.vertical, TV.verticalInset)
+        .padding(.bottom, TV.verticalInset)
         .clipped()
+    }
+
+    private func topPane(height: CGFloat) -> some View {
+        let contentHeight: CGFloat = 315
+        return HStack(alignment: .top, spacing: 16) {
+            epgDetailPane
+                .frame(maxWidth: .infinity, minHeight: contentHeight, maxHeight: contentHeight, alignment: .topLeading)
+            if isMiniPlayerVisible, activePlayback != nil {
+                miniPlayerPane
+                    .frame(width: 560, height: contentHeight)
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .trailing).combined(with: .opacity),
+                        removal: .move(edge: .trailing)
+                            .combined(with: .scale(scale: 0.92, anchor: .topTrailing))
+                            .combined(with: .opacity)
+                    ))
+            }
+        }
+        .animation(.snappy(duration: 0.28, extraBounce: 0), value: isMiniPlayerVisible)
+        .animation(.snappy(duration: 0.28, extraBounce: 0), value: activePlayback?.id)
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .padding(.horizontal, TV.screenInset)
+        .padding(.top, TV.verticalInset)
+        .padding(.bottom, 16)
+    }
+
+    private var epgDetailPane: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            topBar
+            Text(currentFocusedSlot?.title ?? "No Program Selected")
+                .font(.system(size: 38, weight: .bold))
+                .foregroundStyle(TV.ink)
+                .lineLimit(2)
+            Text(currentFocusedTimeRange)
+                .font(.system(size: 18, design: .monospaced))
+                .foregroundStyle(TV.ink3)
+            Text(currentFocusedDescription)
+                .font(.system(size: 18, weight: .regular))
+                .foregroundStyle(TV.ink2)
+                .lineSpacing(6)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(36)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var miniPlayerPane: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(TV.panel)
+            if isMiniPlayerVisible, let activePlayback {
+                let serverURL = authManager.serverURL
+                PlayerView(
+                    channels: channels,
+                    initialIndex: activePlayback.channelIndex,
+                    urlForChannel: { ch in
+                        guard let serverURL else { return nil }
+                        return client.tsStreamURL(channel: ch, serverURL: serverURL)
+                    },
+                    onChannelChange: { channel in
+                        DispatchQueue.main.async {
+                            lastWatchedChannel = channel
+                        }
+                    },
+                    onDismiss: { channel in
+                        DispatchQueue.main.async {
+                            guard !isPromotingMiniPlayerToFullScreen, playback == nil else {
+                                isPromotingMiniPlayerToFullScreen = false
+                                return
+                            }
+                            lastWatchedChannel = channel
+                            clearPlayback()
+                        }
+                    },
+                    onBackToGuide: { _ in
+                        DispatchQueue.main.async {
+                            guard !isPromotingMiniPlayerToFullScreen, playback == nil else {
+                                isPromotingMiniPlayerToFullScreen = false
+                                return
+                            }
+                            clearPlayback()
+                        }
+                    },
+                    onChannelNavigationRequest: { delta in
+                        DispatchQueue.main.async {
+                            openFullScreenFromMiniPlayer(by: delta)
+                        }
+                    },
+                    interceptMenuForGuide: false,
+                    preservePlaybackOnDismiss: false,
+                    allowsChannelNavigation: false
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .padding(10)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
     private var topBar: some View {
@@ -178,9 +354,8 @@ struct EPGGuideView: View {
                 .font(.system(size: 24, design: .monospaced))
                 .foregroundStyle(TV.ink3)
         }
-        .padding(.horizontal, 48)
+        .padding(.horizontal, 0)
         .frame(height: TV.topBarH)
-        .background(TV.bg)
     }
 
     private var timelineHeader: some View {
@@ -203,7 +378,85 @@ struct EPGGuideView: View {
 
     private func tune(_ channel: Channel) {
         guard let idx = channels.firstIndex(where: { $0.id == channel.id }) else { return }
+        if isMiniPlayerVisible {
+            isPromotingMiniPlayerToFullScreen = true
+            PlayerView.preservePlaybackOnNextDisappear()
+        }
+        pendingMiniPlayerChannel = nil
+        activePlayback = ActivePlayback(channelIndex: idx)
+        isMiniPlayerVisible = false
         playback = PlaybackRequest(channelIndex: idx, channel: channel)
+    }
+
+    private func showMiniPlayer(for channel: Channel) {
+        guard let idx = channels.firstIndex(where: { $0.id == channel.id }) else { return }
+        withAnimation(.snappy(duration: 0.28, extraBounce: 0)) {
+            activePlayback = ActivePlayback(channelIndex: idx)
+            isMiniPlayerVisible = true
+        }
+        focusedChannelID = channel.id
+        dismissedChannelID = channel.id
+        restoreFocusTarget = focusTarget(for: channel)
+    }
+
+    private func clearPlayback() {
+        withAnimation(.snappy(duration: 0.28, extraBounce: 0)) {
+            playback = nil
+            activePlayback = nil
+            isMiniPlayerVisible = false
+            pendingMiniPlayerChannel = nil
+            isPromotingMiniPlayerToFullScreen = false
+            isFullScreenPlayerFocused = false
+        }
+    }
+
+    private func dismissFullScreenToMiniPlayer() {
+        guard let channel = lastWatchedChannel ?? playback?.channel else { return }
+        lastWatchedChannel = channel
+        PlayerView.preservePlaybackOnNextDisappear()
+        withAnimation(.snappy(duration: 0.42, extraBounce: 0)) {
+            showMiniPlayer(for: channel)
+            playback = nil
+        }
+    }
+
+    private func openFullScreenFromMiniPlayer(by delta: Int) {
+        guard !channels.isEmpty,
+              let activePlayback else { return }
+        let nextIndex = (activePlayback.channelIndex + delta + channels.count) % channels.count
+        isPromotingMiniPlayerToFullScreen = true
+        tune(channels[nextIndex])
+    }
+
+    private func changeFullScreenChannel(by delta: Int) {
+        guard !channels.isEmpty,
+              let playback else { return }
+        let nextIndex = (playback.channelIndex + delta + channels.count) % channels.count
+        let channel = channels[nextIndex]
+        activePlayback = ActivePlayback(channelIndex: nextIndex)
+        self.playback = PlaybackRequest(channelIndex: nextIndex, channel: channel)
+        isFullScreenPlayerFocused = true
+    }
+
+    private var currentFocusedSlot: ProgramSlot? {
+        guard let target = focusedProgramTarget,
+              let channel = channels.first(where: { $0.id == target.channelID }) else { return nil }
+        return EPGSchedule.makeSlots(programs(for: channel), from: windowStart, to: windowEnd)
+            .first { $0.id == target.slotID }
+    }
+
+    private var currentFocusedTimeRange: String {
+        guard let slot = currentFocusedSlot else { return "" }
+        return EPGTimeFormatting.range(start: slot.start, end: slot.end)
+    }
+
+    private var currentFocusedDescription: String {
+        guard let slot = currentFocusedSlot,
+              let description = slot.description,
+              !description.isEmpty else {
+            return "No description available"
+        }
+        return description
     }
 
     private func focusTarget(for channel: Channel) -> ProgramFocusTarget? {
