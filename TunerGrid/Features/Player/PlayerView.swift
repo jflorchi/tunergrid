@@ -11,7 +11,6 @@ private final class SharedPlayerSession {
     var videoConstraints: [NSLayoutConstraint] = []
     var currentChannelID: Int?
     var currentURL: URL?
-    var preservePlaybackOnNextDisappear = false
 
     private init() {
         videoView.backgroundColor = .black
@@ -27,10 +26,10 @@ struct PlayerView: UIViewControllerRepresentable {
     let onChannelChange: ((Channel) -> Void)?
     let onDismiss:     ((Channel) -> Void)?
     let onBackToGuide: ((Channel) -> Void)?
-    let onChannelNavigationRequest: ((Int) -> Void)?
     let interceptMenuForGuide: Bool
     let preservePlaybackOnDismiss: Bool
     let allowsChannelNavigation: Bool
+    let showsStreamInfoHUD: Bool
 
     init(
         channels: [Channel],
@@ -39,10 +38,10 @@ struct PlayerView: UIViewControllerRepresentable {
         onChannelChange: ((Channel) -> Void)? = nil,
         onDismiss: ((Channel) -> Void)? = nil,
         onBackToGuide: ((Channel) -> Void)? = nil,
-        onChannelNavigationRequest: ((Int) -> Void)? = nil,
         interceptMenuForGuide: Bool = false,
         preservePlaybackOnDismiss: Bool = false,
-        allowsChannelNavigation: Bool = true
+        allowsChannelNavigation: Bool = true,
+        showsStreamInfoHUD: Bool = true
     ) {
         self.channels        = channels
         self.initialIndex    = initialIndex
@@ -50,10 +49,10 @@ struct PlayerView: UIViewControllerRepresentable {
         self.onChannelChange = onChannelChange
         self.onDismiss       = onDismiss
         self.onBackToGuide   = onBackToGuide
-        self.onChannelNavigationRequest = onChannelNavigationRequest
         self.interceptMenuForGuide = interceptMenuForGuide
         self.preservePlaybackOnDismiss = preservePlaybackOnDismiss
         self.allowsChannelNavigation = allowsChannelNavigation
+        self.showsStreamInfoHUD = showsStreamInfoHUD
     }
 
     // Single-URL convenience init for VOD / non-channel playback
@@ -66,20 +65,20 @@ struct PlayerView: UIViewControllerRepresentable {
         self.onChannelChange = nil
         self.onDismiss       = nil
         self.onBackToGuide   = nil
-        self.onChannelNavigationRequest = nil
         self.interceptMenuForGuide = false
         self.preservePlaybackOnDismiss = false
         self.allowsChannelNavigation = true
+        self.showsStreamInfoHUD = true
     }
 
     func makeUIViewController(context: Context) -> VLCPlayerViewController {
         let onChannelChange = self.onChannelChange
         let onDismiss       = self.onDismiss
         let onBackToGuide   = self.onBackToGuide
-        let onChannelNavigationRequest = self.onChannelNavigationRequest
         let interceptMenuForGuide = self.interceptMenuForGuide
         let preservePlaybackOnDismiss = self.preservePlaybackOnDismiss
         let allowsChannelNavigation = self.allowsChannelNavigation
+        let showsStreamInfoHUD = self.showsStreamInfoHUD
         let dismiss         = self.dismiss
         return VLCPlayerViewController(
             channels:        channels,
@@ -87,10 +86,10 @@ struct PlayerView: UIViewControllerRepresentable {
             urlForChannel:   urlForChannel,
             onChannelChange: onChannelChange,
             onBackToGuide: onBackToGuide,
-            onChannelNavigationRequest: onChannelNavigationRequest,
             interceptMenuForGuide: interceptMenuForGuide,
             preservePlaybackOnDismiss: preservePlaybackOnDismiss,
             allowsChannelNavigation: allowsChannelNavigation,
+            showsStreamInfoHUD: showsStreamInfoHUD,
             dismissPlayer: { channel in
                 onDismiss?(channel)
                 dismiss()
@@ -105,17 +104,13 @@ struct PlayerView: UIViewControllerRepresentable {
             urlForChannel: urlForChannel,
             onChannelChange: onChannelChange,
             onBackToGuide: onBackToGuide,
-            onChannelNavigationRequest: onChannelNavigationRequest,
             interceptMenuForGuide: interceptMenuForGuide,
             preservePlaybackOnDismiss: preservePlaybackOnDismiss,
-            allowsChannelNavigation: allowsChannelNavigation
+            allowsChannelNavigation: allowsChannelNavigation,
+            showsStreamInfoHUD: showsStreamInfoHUD
         )
     }
 
-    @MainActor
-    static func preservePlaybackOnNextDisappear() {
-        SharedPlayerSession.shared.preservePlaybackOnNextDisappear = true
-    }
 }
 
 // MARK: - VLCPlayerViewController
@@ -132,10 +127,10 @@ final class VLCPlayerViewController: UIViewController {
     private var urlForChannel: (Channel) -> URL?
     private var onChannelChange: (Channel) -> Void
     private var onBackToGuide: ((Channel) -> Void)?
-    private var onChannelNavigationRequest: ((Int) -> Void)?
     private var interceptMenuForGuide: Bool
     private var preservePlaybackOnDismiss: Bool
     private var allowsChannelNavigation: Bool
+    private var showsStreamInfoHUD: Bool
     private let dismissPlayer: (Channel) -> Void
 
     private var hasStartedPlayback     = false
@@ -144,7 +139,6 @@ final class VLCPlayerViewController: UIViewController {
     private var playbackGeneration     = 0
     private var startupErrorAttempts   = 0
     private var startupErrorRetryTask: Task<Void, Never>?
-    private var preservePlaybackOnDisappear = false
 
     private let maxStartupErrorRetries = 2
 
@@ -157,10 +151,10 @@ final class VLCPlayerViewController: UIViewController {
         urlForChannel:   @escaping (Channel) -> URL?,
         onChannelChange: ((Channel) -> Void)?,
         onBackToGuide: ((Channel) -> Void)?,
-        onChannelNavigationRequest: ((Int) -> Void)?,
         interceptMenuForGuide: Bool,
         preservePlaybackOnDismiss: Bool,
         allowsChannelNavigation: Bool,
+        showsStreamInfoHUD: Bool,
         dismissPlayer: @escaping (Channel) -> Void
     ) {
         self.channels        = channels
@@ -168,10 +162,10 @@ final class VLCPlayerViewController: UIViewController {
         self.urlForChannel   = urlForChannel
         self.onChannelChange = onChannelChange ?? { _ in }
         self.onBackToGuide = onBackToGuide
-        self.onChannelNavigationRequest = onChannelNavigationRequest
         self.interceptMenuForGuide = interceptMenuForGuide
         self.preservePlaybackOnDismiss = preservePlaybackOnDismiss
         self.allowsChannelNavigation = allowsChannelNavigation
+        self.showsStreamInfoHUD = showsStreamInfoHUD
         self.dismissPlayer   = dismissPlayer
         super.init(nibName: nil, bundle: nil)
     }
@@ -195,23 +189,14 @@ final class VLCPlayerViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // Rebind on every appearance to avoid stale drawable references
-        // during full-screen <-> mini-player transitions.
-        attachDrawable()
         becomeFirstResponder()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         cancelStartupErrorRetry()
-        let shouldPreservePlayback = preservePlaybackOnDisappear
-            || preservePlaybackOnDismiss
-            || sharedSession.preservePlaybackOnNextDisappear
-        sharedSession.preservePlaybackOnNextDisappear = false
+        let shouldPreservePlayback = preservePlaybackOnDismiss
         if shouldPreservePlayback {
-            // Keep the current video output alive until the mini-player attaches
-            // its own surface. Clearing the drawable can leave VLC playing audio
-            // with no active video renderer.
             notifyDismissIfNeeded()
         } else {
             mediaPlayer.stop()
@@ -227,7 +212,6 @@ final class VLCPlayerViewController: UIViewController {
             case .menu:
                 if interceptMenuForGuide,
                    channels.indices.contains(currentIndex) {
-                    preservePlaybackOnDisappear = true
                     suppressDismissCallback = true
                     onBackToGuide?(channels[currentIndex])
                     return
@@ -238,18 +222,12 @@ final class VLCPlayerViewController: UIViewController {
                 return
             case .upArrow:
                 guard allowsChannelNavigation else {
-                    preservePlaybackOnDisappear = true
-                    suppressDismissCallback = true
-                    onChannelNavigationRequest?(-1)
                     return
                 }
                 changeChannel(by: -1)
                 return
             case .downArrow:
                 guard allowsChannelNavigation else {
-                    preservePlaybackOnDisappear = true
-                    suppressDismissCallback = true
-                    onChannelNavigationRequest?(+1)
                     return
                 }
                 changeChannel(by: +1)
@@ -269,10 +247,10 @@ final class VLCPlayerViewController: UIViewController {
         urlForChannel: @escaping (Channel) -> URL?,
         onChannelChange: ((Channel) -> Void)?,
         onBackToGuide: ((Channel) -> Void)?,
-        onChannelNavigationRequest: ((Int) -> Void)?,
         interceptMenuForGuide: Bool,
         preservePlaybackOnDismiss: Bool,
-        allowsChannelNavigation: Bool
+        allowsChannelNavigation: Bool,
+        showsStreamInfoHUD: Bool
     ) {
         let previousChannelID = self.channels.indices.contains(currentIndex) ? self.channels[currentIndex].id : nil
 
@@ -280,10 +258,10 @@ final class VLCPlayerViewController: UIViewController {
         self.urlForChannel = urlForChannel
         self.onChannelChange = onChannelChange ?? { _ in }
         self.onBackToGuide = onBackToGuide
-        self.onChannelNavigationRequest = onChannelNavigationRequest
         self.interceptMenuForGuide = interceptMenuForGuide
         self.preservePlaybackOnDismiss = preservePlaybackOnDismiss
         self.allowsChannelNavigation = allowsChannelNavigation
+        self.showsStreamInfoHUD = showsStreamInfoHUD
 
         let desiredIndex: Int?
         if channels.indices.contains(initialIndex),
@@ -456,7 +434,7 @@ final class VLCPlayerViewController: UIViewController {
     private func hideOverlay(showStreamInfo: Bool = false) {
         loadingIndicator.stopAnimating()
         messageLabel.isHidden = true
-        if showStreamInfo {
+        if showStreamInfo, showsStreamInfoHUD {
             scheduleStreamInfoDisplay(attempt: 0)
         }
     }

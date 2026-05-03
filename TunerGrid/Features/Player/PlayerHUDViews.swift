@@ -175,17 +175,16 @@ final class ChannelHUDView: UIView {
             numberLabel.isHidden = true
         }
         nameLabel.text = channel.name
-        showTemporarily(for: 3.0, fadeDuration: 0.35)
+        showTemporarily(for: 3.0)
     }
 
-    private func showTemporarily(for interval: TimeInterval, fadeDuration: TimeInterval) {
+    private func showTemporarily(for interval: TimeInterval) {
         hideTimer?.invalidate()
         layer.removeAllAnimations()
-        alpha = 0
-        UIView.animate(withDuration: 0.18) { self.alpha = 1 }
+        alpha = 1
         hideTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
-                UIView.animate(withDuration: fadeDuration) { self?.alpha = 0 }
+                self?.alpha = 0
             }
         }
     }
@@ -236,11 +235,10 @@ final class StreamInfoHUDView: UIView {
 
         hideTimer?.invalidate()
         layer.removeAllAnimations()
-        alpha = 0
-        UIView.animate(withDuration: 0.18) { self.alpha = 1 }
+        alpha = 1
         hideTimer = Timer.scheduledTimer(withTimeInterval: 3.5, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
-                UIView.animate(withDuration: 0.4) { self?.alpha = 0 }
+                self?.alpha = 0
             }
         }
     }
