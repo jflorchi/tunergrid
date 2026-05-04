@@ -40,7 +40,7 @@ final class TunerGridLoadingView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
 
-        let gridSize: CGFloat = 88
+        let gridSize: CGFloat = 108
         gridLayer.frame = CGRect(
             x: (bounds.width - gridSize) / 2,
             y: (bounds.height - gridSize) / 2,
@@ -48,7 +48,7 @@ final class TunerGridLoadingView: UIView {
             height: gridSize
         )
 
-        let gap: CGFloat = 8
+        let gap: CGFloat = 10
         let cellSize = (gridSize - gap * 2) / 3
         for (index, cell) in cellLayers.enumerated() {
             let row = index / 3
@@ -134,12 +134,12 @@ final class ChannelHUDView: UIView {
         layer.cornerRadius = 16
         layer.masksToBounds = true
 
-        numberLabel.font = .systemFont(ofSize: 48, weight: .heavy)
+        numberLabel.font = .systemFont(ofSize: 60, weight: .heavy)
         numberLabel.textColor = TV.accentUIColor
         numberLabel.textAlignment = .center
         numberLabel.setContentHuggingPriority(.required, for: .horizontal)
 
-        nameLabel.font = .systemFont(ofSize: 30, weight: .semibold)
+        nameLabel.font = .systemFont(ofSize: 38, weight: .semibold)
         nameLabel.textColor = TV.inkUIColor
         nameLabel.numberOfLines = 1
 
@@ -151,15 +151,15 @@ final class ChannelHUDView: UIView {
         let stack = UIStackView(arrangedSubviews: [numberLabel, divider, nameLabel])
         stack.axis = .horizontal
         stack.alignment = .center
-        stack.spacing = 20
+        stack.spacing = 26
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
 
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 22),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -22),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 32),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -32),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 28),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -28),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 40),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -40),
             divider.heightAnchor.constraint(equalTo: stack.heightAnchor, multiplier: 0.55),
         ])
     }
@@ -202,26 +202,26 @@ final class StreamInfoHUDView: UIView {
         layer.cornerRadius = 12
         layer.masksToBounds = true
 
-        resLabel.font = .systemFont(ofSize: 34, weight: .bold)
+        resLabel.font = .systemFont(ofSize: 42, weight: .bold)
         resLabel.textColor = TV.accentUIColor
         resLabel.textAlignment = .center
 
-        fpsLabel.font = .systemFont(ofSize: 20, weight: .medium)
+        fpsLabel.font = .systemFont(ofSize: 26, weight: .medium)
         fpsLabel.textColor = TV.mutedInkUIColor
         fpsLabel.textAlignment = .center
 
         let stack = UIStackView(arrangedSubviews: [resLabel, fpsLabel])
         stack.axis = .vertical
         stack.alignment = .center
-        stack.spacing = 4
+        stack.spacing = 6
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
 
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 18),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -18),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 22),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -22),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 24),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -24),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 30),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -30),
         ])
     }
 

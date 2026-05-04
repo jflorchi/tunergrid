@@ -197,15 +197,7 @@ struct DispatcharrClient: Sendable {
             let container = try decoder.singleValueContainer()
             let value = try container.decode(String.self)
 
-            let fractional = ISO8601DateFormatter()
-            fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            if let date = fractional.date(from: value) {
-                return date
-            }
-
-            let standard = ISO8601DateFormatter()
-            standard.formatOptions = [.withInternetDateTime]
-            if let date = standard.date(from: value) {
+            if let date = Self.iso8601Date(from: value) {
                 return date
             }
 
@@ -218,7 +210,42 @@ struct DispatcharrClient: Sendable {
     }
 
     private static func iso8601String(from date: Date) -> String {
-        ISO8601DateFormatter().string(from: date)
+        threadISO8601Formatter(
+            key: "io.paratek.tunergrid.iso8601.standard",
+            options: [.withInternetDateTime]
+        )
+        .string(from: date)
+    }
+
+    private static func iso8601Date(from value: String) -> Date? {
+        if let date = threadISO8601Formatter(
+            key: "io.paratek.tunergrid.iso8601.fractional",
+            options: [.withInternetDateTime, .withFractionalSeconds]
+        )
+        .date(from: value) {
+            return date
+        }
+
+        return threadISO8601Formatter(
+            key: "io.paratek.tunergrid.iso8601.standard",
+            options: [.withInternetDateTime]
+        )
+        .date(from: value)
+    }
+
+    private static func threadISO8601Formatter(
+        key: String,
+        options: ISO8601DateFormatter.Options
+    ) -> ISO8601DateFormatter {
+        let dictionary = Thread.current.threadDictionary
+        if let formatter = dictionary[key] as? ISO8601DateFormatter {
+            return formatter
+        }
+
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = options
+        dictionary[key] = formatter
+        return formatter
     }
 }
 

@@ -10,7 +10,7 @@ struct TunerGridApp: App {
             AppRootView()
                 .environment(authManager)
                 .task {
-                    try? AVAudioSession.sharedInstance().setCategory(.playback)
+                    PlaybackAudioSession.activate()
                 }
         }
     }

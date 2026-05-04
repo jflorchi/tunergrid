@@ -5,20 +5,21 @@ struct ErrorView: View {
     let retry: () -> Void
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 32) {
             Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 60))
+                .font(.system(size: 78))
                 .foregroundStyle(.yellow)
 
             Text(message)
-                .font(.headline)
+                .font(.system(size: 28, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
 
             Button("Try Again", action: retry)
+                .font(.system(size: 28, weight: .bold))
                 .accessibilityIdentifier("retryButton")
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(60)
+        .padding(80)
     }
 }

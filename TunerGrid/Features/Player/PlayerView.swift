@@ -1,6 +1,19 @@
 import SwiftUI
+import AVFoundation
 import TVVLCKit
 import UIKit
+
+enum PlaybackAudioSession {
+    static func activate() {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .moviePlayback)
+            try session.setActive(true)
+        } catch {
+            NSLog("TunerGrid audio session activation failed: %@", String(describing: error))
+        }
+    }
+}
 
 @MainActor
 private final class SharedPlayerSession {
@@ -11,9 +24,41 @@ private final class SharedPlayerSession {
     var videoConstraints: [NSLayoutConstraint] = []
     var currentChannelID: Int?
     var currentURL: URL?
+    var pendingStopWorkItem: DispatchWorkItem?
+    var isStoppingForGuideReturn = false
 
     private init() {
         videoView.backgroundColor = .black
+    }
+
+    func resetForPlayback(channelID: Int, url: URL) {
+        pendingStopWorkItem?.cancel()
+        pendingStopWorkItem = nil
+        isStoppingForGuideReturn = false
+        currentChannelID = channelID
+        currentURL = url
+        PlaybackAudioSession.activate()
+        mediaPlayer.audio?.isMuted = false
+        mediaPlayer.audio?.volume = 100
+    }
+
+    func prepareForGuideReturn(stopDelay: TimeInterval = 0.05) {
+        guard !isStoppingForGuideReturn else { return }
+        isStoppingForGuideReturn = true
+        currentChannelID = nil
+        currentURL = nil
+        mediaPlayer.delegate = nil
+        mediaPlayer.audio?.isMuted = true
+        mediaPlayer.drawable = nil
+
+        let player = mediaPlayer
+        let stopWorkItem = DispatchWorkItem {
+            player.stop()
+            player.media = nil
+        }
+        pendingStopWorkItem?.cancel()
+        pendingStopWorkItem = stopWorkItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + stopDelay, execute: stopWorkItem)
     }
 }
 
@@ -111,6 +156,11 @@ struct PlayerView: UIViewControllerRepresentable {
         )
     }
 
+    @MainActor
+    static func prepareForGuideReturn() {
+        SharedPlayerSession.shared.prepareForGuideReturn()
+    }
+
 }
 
 // MARK: - VLCPlayerViewController
@@ -136,6 +186,7 @@ final class VLCPlayerViewController: UIViewController {
     private var hasStartedPlayback     = false
     private var didNotifyDismiss       = false
     private var suppressDismissCallback = false
+    private var didStopForDismiss      = false
     private var playbackGeneration     = 0
     private var startupErrorAttempts   = 0
     private var startupErrorRetryTask: Task<Void, Never>?
@@ -199,7 +250,7 @@ final class VLCPlayerViewController: UIViewController {
         if shouldPreservePlayback {
             notifyDismissIfNeeded()
         } else {
-            mediaPlayer.stop()
+            stopPlaybackForDismiss()
             notifyDismissIfNeeded()
         }
     }
@@ -213,11 +264,12 @@ final class VLCPlayerViewController: UIViewController {
                 if interceptMenuForGuide,
                    channels.indices.contains(currentIndex) {
                     suppressDismissCallback = true
+                    cancelStartupErrorRetry()
                     onBackToGuide?(channels[currentIndex])
                     return
                 }
                 cancelStartupErrorRetry()
-                mediaPlayer.stop()
+                stopPlaybackForDismiss()
                 notifyDismissIfNeeded()
                 return
             case .upArrow:
@@ -348,7 +400,7 @@ final class VLCPlayerViewController: UIViewController {
 
         messageLabel.translatesAutoresizingMaskIntoConstraints = false
         messageLabel.textColor = .white
-        messageLabel.font = .preferredFont(forTextStyle: .headline)
+        messageLabel.font = .systemFont(ofSize: 32, weight: .semibold)
         messageLabel.numberOfLines = 0
         messageLabel.textAlignment = .center
         messageLabel.isHidden = true
@@ -356,8 +408,8 @@ final class VLCPlayerViewController: UIViewController {
         view.addSubview(loadingIndicator)
         view.addSubview(messageLabel)
         NSLayoutConstraint.activate([
-            loadingIndicator.widthAnchor.constraint(equalToConstant: 132),
-            loadingIndicator.heightAnchor.constraint(equalToConstant: 132),
+            loadingIndicator.widthAnchor.constraint(equalToConstant: 164),
+            loadingIndicator.heightAnchor.constraint(equalToConstant: 164),
             loadingIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             loadingIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             messageLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 80),
@@ -386,16 +438,16 @@ final class VLCPlayerViewController: UIViewController {
         hud.alpha = 0
         view.addSubview(hud)
         NSLayoutConstraint.activate([
-            hud.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 80),
-            hud.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -80),
+            hud.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 96),
+            hud.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -96),
         ])
 
         streamInfoHUD.translatesAutoresizingMaskIntoConstraints = false
         streamInfoHUD.alpha = 0
         view.addSubview(streamInfoHUD)
         NSLayoutConstraint.activate([
-            streamInfoHUD.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -80),
-            streamInfoHUD.topAnchor.constraint(equalTo: view.topAnchor, constant: 80),
+            streamInfoHUD.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -96),
+            streamInfoHUD.topAnchor.constraint(equalTo: view.topAnchor, constant: 96),
         ])
     }
 
@@ -404,18 +456,34 @@ final class VLCPlayerViewController: UIViewController {
     private func play(url: URL, channelID: Int) {
         playbackGeneration += 1
         startupErrorAttempts = 0
+        didStopForDismiss = false
         cancelStartupErrorRetry()
-        sharedSession.currentChannelID = channelID
-        sharedSession.currentURL = url
+        sharedSession.resetForPlayback(channelID: channelID, url: url)
         startPlayback(url: url)
     }
 
     private func startPlayback(url: URL) {
+        let generation = playbackGeneration
         hasStartedPlayback = false
         showLoading()
 
         NSLog("TunerGrid player opening stream attempt=%d url=%@", startupErrorAttempts + 1, url.absoluteString)
-        mediaPlayer.stop()
+        DispatchQueue.main.async { [weak self] in
+            guard let self,
+                  generation == self.playbackGeneration else { return }
+            self.openMedia(url)
+        }
+    }
+
+    private func openMedia(_ url: URL) {
+        if mediaPlayer.media != nil {
+            mediaPlayer.stop()
+            mediaPlayer.media = nil
+        }
+        mediaPlayer.delegate = self
+        mediaPlayer.drawable = videoView
+        PlaybackAudioSession.activate()
+        restoreAudioOutput()
         let media = VLCMedia(url: url)
         media.addOptions([
             "network-caching": 1500,
@@ -424,6 +492,9 @@ final class VLCPlayerViewController: UIViewController {
         ])
         mediaPlayer.media = media
         mediaPlayer.play()
+        DispatchQueue.main.async { [weak self] in
+            self?.restoreAudioOutput()
+        }
     }
 
     private func showLoading() {
@@ -498,6 +569,20 @@ final class VLCPlayerViewController: UIViewController {
         startupErrorRetryTask = nil
     }
 
+    private func stopPlaybackForDismiss() {
+        guard !didStopForDismiss else { return }
+        didStopForDismiss = true
+        playbackGeneration += 1
+        startupErrorAttempts = 0
+        sharedSession.prepareForGuideReturn()
+        loadingIndicator.stopAnimating()
+    }
+
+    private func restoreAudioOutput() {
+        mediaPlayer.audio?.isMuted = false
+        mediaPlayer.audio?.volume = 100
+    }
+
     private func notifyDismissIfNeeded() {
         guard !suppressDismissCallback else { return }
         guard !didNotifyDismiss, channels.indices.contains(currentIndex) else { return }
@@ -514,8 +599,10 @@ extension VLCPlayerViewController: VLCMediaPlayerDelegate {
             guard let self else { return }
             switch self.mediaPlayer.state {
             case .opening, .buffering:
+                self.restoreAudioOutput()
                 if !self.hasStartedPlayback { self.showLoading() }
             case .playing:
+                self.restoreAudioOutput()
                 let isFirstPlay = !self.hasStartedPlayback
                 if isFirstPlay {
                     NSLog("TunerGrid player playback started")
@@ -547,6 +634,7 @@ extension VLCPlayerViewController: VLCMediaPlayerDelegate {
     nonisolated func mediaPlayerTimeChanged(_ aNotification: Notification) {
         Task { @MainActor [weak self] in
             guard let self, self.mediaPlayer.isPlaying else { return }
+            self.restoreAudioOutput()
             let isFirstPlay = !self.hasStartedPlayback
             self.hasStartedPlayback = true
             self.cancelStartupErrorRetry()

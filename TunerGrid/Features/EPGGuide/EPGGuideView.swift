@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // MARK: - Playback
 
@@ -13,21 +14,247 @@ private struct ProgramFocusTarget: Hashable {
     let slotID: TimeInterval
 }
 
+private struct ChannelGuideRow: Identifiable, Sendable {
+    let channel: Channel
+    let slots: [ProgramSlot]
+
+    var id: Channel.ID { channel.id }
+}
+
+private struct GuideSnapshot: Sendable {
+    let channels: [Channel]
+    let byTvgID: [String: [EPGProgram]]
+    let epgDataByID: [Int: EPGData]
+    let rows: [ChannelGuideRow]
+    let rowsByID: [Channel.ID: ChannelGuideRow]
+}
+
+@MainActor
+private enum ChannelLogoCache {
+    private static let cache = NSCache<NSURL, UIImage>()
+
+    static func cachedImage(for url: URL) -> UIImage? {
+        cache.object(forKey: url as NSURL)
+    }
+
+    static func image(for url: URL) async -> UIImage? {
+        if let image = cachedImage(for: url) {
+            return image
+        }
+
+        guard let (data, response) = try? await URLSession.shared.data(from: url),
+              Self.isSuccessful(response),
+              !Task.isCancelled,
+              let image = UIImage(data: data) else {
+            return nil
+        }
+
+        let thumbnail = image.preparingThumbnail(of: CGSize(width: 320, height: 164)) ?? image
+        cache.setObject(thumbnail, forKey: url as NSURL)
+        return thumbnail
+    }
+
+    static func prefetch(_ urls: [URL]) {
+        for url in urls where cachedImage(for: url) == nil {
+            Task {
+                _ = await image(for: url)
+            }
+        }
+    }
+
+    private static func isSuccessful(_ response: URLResponse) -> Bool {
+        guard let statusCode = (response as? HTTPURLResponse)?.statusCode else { return true }
+        return 200..<300 ~= statusCode
+    }
+}
+
+@MainActor
+@Observable
+private final class EPGGuideViewModel {
+    private(set) var channels: [Channel] = []
+    private(set) var byTvgID: [String: [EPGProgram]] = [:]
+    private(set) var epgDataByID: [Int: EPGData] = [:]
+    private(set) var guideRows: [ChannelGuideRow] = []
+    private(set) var guideRowsByID: [Channel.ID: ChannelGuideRow] = [:]
+    private(set) var isLoading = false
+    private(set) var errorMessage: String?
+
+    private let client = DispatcharrClient()
+
+    func load(
+        serverURL: URL?,
+        token: String?,
+        windowStart: Date,
+        windowEnd: Date,
+        authManager: AuthManager
+    ) async {
+        guard let serverURL, let token else { return }
+
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+
+        do {
+            try await fetch(serverURL: serverURL, token: token, windowStart: windowStart, windowEnd: windowEnd)
+        } catch DispatcharrError.unauthorized {
+            do {
+                let fresh = try await authManager.refreshAccessToken(using: client)
+                try await fetch(serverURL: serverURL, token: fresh, windowStart: windowStart, windowEnd: windowEnd)
+            } catch {
+                errorMessage = (error as? DispatcharrError)?.errorDescription ?? error.localizedDescription
+            }
+        } catch {
+            errorMessage = (error as? DispatcharrError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+
+    private func fetch(serverURL: URL, token: String, windowStart: Date, windowEnd: Date) async throws {
+        async let channelsTask = client.fetchChannels(serverURL: serverURL, token: token)
+        async let epgDataTask = fetchEPGData(serverURL: serverURL, token: token)
+
+        let fetchedChannels = try await channelsTask.sorted(by: Self.channelSort)
+        let fetchedEPGDataByID = try await epgDataTask
+
+        let programs: [EPGProgram]
+        do {
+            programs = try await client.fetchEPGGrid(
+                startTime: windowStart,
+                endTime: windowEnd,
+                serverURL: serverURL,
+                token: token
+            )
+        } catch {
+            let uuids = fetchedChannels.map(\.uuid).filter { !$0.isEmpty }
+            guard !uuids.isEmpty else {
+                apply(
+                    await Self.snapshot(
+                        channels: fetchedChannels,
+                        programs: [],
+                        epgDataByID: fetchedEPGDataByID,
+                        windowStart: windowStart,
+                        windowEnd: windowEnd
+                    )
+                )
+                return
+            }
+
+            programs = try await client.fetchCurrentPrograms(
+                channelUUIDs: uuids,
+                serverURL: serverURL,
+                token: token
+            )
+        }
+
+        apply(
+            await Self.snapshot(
+                channels: fetchedChannels,
+                programs: programs,
+                epgDataByID: fetchedEPGDataByID,
+                windowStart: windowStart,
+                windowEnd: windowEnd
+            )
+        )
+    }
+
+    private func fetchEPGData(serverURL: URL, token: String) async throws -> [Int: EPGData] {
+        do {
+            return Dictionary(
+                uniqueKeysWithValues: try await client.fetchEPGData(serverURL: serverURL, token: token)
+                    .map { ($0.id, $0) }
+            )
+        } catch let error as DispatcharrError {
+            if case .unauthorized = error { throw error }
+            return [:]
+        } catch {
+            return [:]
+        }
+    }
+
+    private func apply(_ snapshot: GuideSnapshot) {
+        channels = snapshot.channels
+        byTvgID = snapshot.byTvgID
+        epgDataByID = snapshot.epgDataByID
+        guideRows = snapshot.rows
+        guideRowsByID = snapshot.rowsByID
+    }
+
+    private nonisolated static func snapshot(
+        channels: [Channel],
+        programs: [EPGProgram],
+        epgDataByID: [Int: EPGData],
+        windowStart: Date,
+        windowEnd: Date
+    ) async -> GuideSnapshot {
+        await Task.detached(priority: .userInitiated) {
+            let byTvgID = Dictionary(
+                grouping: programs.compactMap { program -> EPGProgram? in
+                    guard let tvgID = program.tvgID,
+                          !EPGSchedule.normalizedEPGKey(tvgID).isEmpty else { return nil }
+                    return program
+                },
+                by: { EPGSchedule.normalizedEPGKey($0.tvgID ?? "") }
+            )
+
+            let rows = channels.map { channel in
+                ChannelGuideRow(
+                    channel: channel,
+                    slots: EPGSchedule.makeSlots(
+                        Self.programs(for: channel, byTvgID: byTvgID, epgDataByID: epgDataByID),
+                        from: windowStart,
+                        to: windowEnd
+                    )
+                )
+            }
+
+            return GuideSnapshot(
+                channels: channels,
+                byTvgID: byTvgID,
+                epgDataByID: epgDataByID,
+                rows: rows,
+                rowsByID: Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0) })
+            )
+        }
+        .value
+    }
+
+    private nonisolated static func programs(
+        for channel: Channel,
+        byTvgID: [String: [EPGProgram]],
+        epgDataByID: [Int: EPGData]
+    ) -> [EPGProgram] {
+        var programs: [EPGProgram] = []
+        for key in EPGSchedule.epgKeys(for: channel, epgData: channel.epgDataID.flatMap { epgDataByID[$0] }) {
+            programs.append(contentsOf: byTvgID[key] ?? [])
+        }
+        return programs.sorted { $0.startTime < $1.startTime }
+    }
+
+    private nonisolated static func channelSort(_ lhs: Channel, _ rhs: Channel) -> Bool {
+        switch (lhs.channelNumber, rhs.channelNumber) {
+        case let (l?, r?) where l != r:
+            return l < r
+        case (_?, nil):
+            return true
+        case (nil, _?):
+            return false
+        default:
+            return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        }
+    }
+}
+
 // MARK: - EPGGuideView
 
 struct EPGGuideView: View {
     @Environment(AuthManager.self) private var authManager
-    @State private var channels:          [Channel]              = []
-    @State private var byTvgID:           [String: [EPGProgram]] = [:]
-    @State private var epgDataByID:       [Int: EPGData]         = [:]
-    @State private var isLoading          = false
-    @State private var errorMessage:      String?
+    @State private var guideModel = EPGGuideViewModel()
     @State private var now                = Date()
     @State private var playback:          PlaybackRequest?
     @State private var focusedChannelID:   Channel.ID?
     @State private var dismissedChannelID: Channel.ID?
     @State private var lastWatchedChannel: Channel?
     @State private var restoreFocusTarget: ProgramFocusTarget?
+    @State private var visibleGuideRowBounds: Range<Int> = 0..<0
     @State private var guideFocusTime: Date?
     @State private var preservingVerticalFocusTime = false
     @FocusState private var focusedProgramTarget: ProgramFocusTarget?
@@ -35,6 +262,8 @@ struct EPGGuideView: View {
 
     private let client = DispatcharrClient()
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+    private let guideRowWindowSize = 44
+    private let guideRowWindowEdgeBuffer = 12
 
     private var windowStart: Date {
         EPGSchedule.windowStart(for: now)
@@ -49,16 +278,8 @@ struct EPGGuideView: View {
         GeometryReader { proxy in
             ZStack {
                 TV.bg.ignoresSafeArea()
-                if isLoading && channels.isEmpty {
-                    LoadingView()
-                } else if let error = errorMessage, channels.isEmpty {
-                    ErrorView(message: error) { Task { await load() } }
-                } else {
-                    guideLayout
-                }
                 if let playback {
                     fullScreenPlayer(for: playback, in: proxy.size)
-                        .zIndex(10)
                         .focusable(true)
                         .focused($isFullScreenPlayerFocused)
                         .onAppear {
@@ -74,13 +295,22 @@ struct EPGGuideView: View {
                                 break
                             }
                         }
+                } else if guideModel.isLoading && guideModel.channels.isEmpty {
+                    LoadingView()
+                } else if let error = guideModel.errorMessage, guideModel.channels.isEmpty {
+                    ErrorView(message: error) { Task { await load() } }
+                } else {
+                    guideLayout
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .ignoresSafeArea()
         .task { await load() }
-        .onReceive(ticker) { now = $0 }
+        .onReceive(ticker) { tick in
+            guard playback == nil else { return }
+            now = tick
+        }
         .onChange(of: windowStart) { _, _ in
             Task { await load() }
         }
@@ -91,14 +321,18 @@ struct EPGGuideView: View {
             isFullScreenPlayerFocused = id != nil
         }
         .conditionalExitCommand(isEnabled: playback != nil) {
-            clearPlayback()
+            if let channel = playback?.channel {
+                returnToGuide(from: channel)
+            } else {
+                clearPlayback()
+            }
         }
     }
 
     private func fullScreenPlayer(for req: PlaybackRequest, in size: CGSize) -> some View {
         let serverURL = authManager.serverURL
         return PlayerView(
-            channels:      channels,
+            channels:      guideModel.channels,
             initialIndex:  req.channelIndex,
             urlForChannel: { ch in
                 guard let serverURL else { return nil }
@@ -107,7 +341,7 @@ struct EPGGuideView: View {
             onChannelChange: { channel in
                 DispatchQueue.main.async {
                     lastWatchedChannel = channel
-                    if let idx = channels.firstIndex(where: { $0.id == channel.id }),
+                    if let idx = guideModel.channels.firstIndex(where: { $0.id == channel.id }),
                        playback?.channel.id != channel.id {
                         playback = PlaybackRequest(channelIndex: idx, channel: channel)
                     }
@@ -120,9 +354,7 @@ struct EPGGuideView: View {
             },
             onBackToGuide: { channel in
                 DispatchQueue.main.async {
-                    lastWatchedChannel = channel
-                    focusGuide(on: channel)
-                    clearPlayback()
+                    returnToGuide(from: channel)
                 }
             },
             interceptMenuForGuide: true,
@@ -138,26 +370,39 @@ struct EPGGuideView: View {
 
     private var guideLayout: some View {
         GeometryReader { proxy in
+            let topHeight = max(proxy.size.height * 0.38, 1)
+            let guideHeight = max(proxy.size.height - topHeight, 1)
             VStack(spacing: 0) {
-                topPane(height: max(proxy.size.height / 3, 1))
-                guideContent(in: CGSize(width: proxy.size.width, height: max((proxy.size.height * 2) / 3, 1)))
+                topPane(height: topHeight)
+                guideContent(in: CGSize(width: proxy.size.width, height: guideHeight))
             }
         }
         .ignoresSafeArea()
     }
 
     private func guideContent(in size: CGSize) -> some View {
-        VStack(spacing: 0) {
+        let visibleRows = visibleGuideRows
+        let topSpacerHeight = guideTopSpacerHeight(for: visibleRows)
+        let bottomSpacerHeight = guideBottomSpacerHeight(for: visibleRows)
+
+        return VStack(spacing: 0) {
             ScrollViewReader { vertProxy in
                 ScrollView(.vertical, showsIndicators: false) {
-                    HStack(spacing: 0) {
+                    HStack(alignment: .top, spacing: 0) {
                         VStack(spacing: 0) {
                             Color.clear.frame(width: TV.railW, height: TV.timeH)
-                            ForEach(channels) { ch in
-                                ChannelRailCell(channel: ch, focused: focusedChannelID == ch.id)
+                            if topSpacerHeight > 0 {
+                                Color.clear.frame(height: topSpacerHeight)
+                            }
+                            ForEach(visibleRows) { row in
+                                ChannelRailCell(channel: row.channel, focused: focusedChannelID == row.channel.id)
+                                    .equatable()
                                     .frame(width: TV.railW, height: TV.rowH)
-                                    .id(ch.id)
+                                    .id(row.channel.id)
                                 TV.line2.frame(height: 1)
+                            }
+                            if bottomSpacerHeight > 0 {
+                                Color.clear.frame(height: bottomSpacerHeight)
                             }
                         }
                         .frame(width: TV.railW)
@@ -165,27 +410,30 @@ struct EPGGuideView: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             VStack(spacing: 0) {
                                 timelineHeader
-                                VStack(spacing: 0) {
-                                    ForEach(channels) { ch in
-                                        EPGProgramRow(
-                                            channelID: ch.id,
-                                            slots: EPGSchedule.makeSlots(
-                                                programs(for: ch),
-                                                from: windowStart, to: windowEnd
-                                            ),
-                                            now: now,
-                                            onTune: { tune(ch) },
-                                            focusedChannelID: focusedChannelID,
-                                            focusedProgramTarget: $focusedProgramTarget
-                                        )
-                                        TV.line2.frame(height: 1)
-                                    }
+                                if topSpacerHeight > 0 {
+                                    Color.clear.frame(height: topSpacerHeight)
+                                }
+                                ForEach(visibleRows) { row in
+                                    EPGProgramRow(
+                                        channelID: row.channel.id,
+                                        slots: row.slots,
+                                        now: now,
+                                        onTune: { tune(row.channel) },
+                                        isRowFocused: focusedChannelID == row.channel.id,
+                                        focusedProgramTarget: $focusedProgramTarget
+                                    )
+                                    .equatable()
+                                    TV.line2.frame(height: 1)
+                                }
+                                if bottomSpacerHeight > 0 {
+                                    Color.clear.frame(height: bottomSpacerHeight)
                                 }
                             }
                             .frame(width: guideContentWidth, alignment: .leading)
                         }
                     }
                     .frame(maxWidth: .infinity)
+                    .padding(.bottom, TV.guideBottomPadding)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .onChange(of: dismissedChannelID) { _, id in
@@ -207,10 +455,13 @@ struct EPGGuideView: View {
         .padding(.horizontal, TV.screenInset)
         .padding(.bottom, TV.verticalInset)
         .clipped()
+        .task(id: visibleRows.startIndex) {
+            prefetchLogos(for: visibleRows)
+        }
     }
 
     private func topPane(height: CGFloat) -> some View {
-        let contentHeight: CGFloat = 315
+        let contentHeight: CGFloat = 372
         return epgDetailPane
             .frame(maxWidth: .infinity, minHeight: contentHeight, maxHeight: contentHeight, alignment: .topLeading)
         .frame(maxWidth: .infinity)
@@ -221,22 +472,22 @@ struct EPGGuideView: View {
     }
 
     private var epgDetailPane: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             topBar
             Text(currentFocusedSlot?.title ?? "No Program Selected")
-                .font(.system(size: 38, weight: .bold))
+                .font(.system(size: 48, weight: .bold))
                 .foregroundStyle(TV.ink)
                 .lineLimit(2)
             Text(currentFocusedTimeRange)
-                .font(.system(size: 18, design: .monospaced))
+                .font(.system(size: 24, design: .monospaced))
                 .foregroundStyle(TV.ink3)
             Text(currentFocusedDescription)
-                .font(.system(size: 18, weight: .regular))
+                .font(.system(size: 24, weight: .regular))
                 .foregroundStyle(TV.ink2)
-                .lineSpacing(6)
+                .lineSpacing(8)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(36)
+        .padding(44)
         .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 
@@ -246,14 +497,14 @@ struct EPGGuideView: View {
                 Image("AppLogo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 64, height: 64)
+                    .frame(width: 78, height: 78)
                 (Text("Tuner").foregroundStyle(TV.ink)
                  + Text("Grid").foregroundStyle(TV.accent))
-                    .font(.system(size: 36, weight: .bold))
+                    .font(.system(size: 44, weight: .bold))
             }
             Spacer()
             Text(now, style: .time)
-                .font(.system(size: 24, design: .monospaced))
+                .font(.system(size: 30, design: .monospaced))
                 .foregroundStyle(TV.ink3)
         }
         .padding(.horizontal, 0)
@@ -265,10 +516,10 @@ struct EPGGuideView: View {
             HStack(spacing: 0) {
                 ForEach(0 ..< TV.totalSlots / 2, id: \.self) { i in
                     Text(EPGTimeFormatting.headerFormatter.string(from: windowStart.addingTimeInterval(Double(i * 2) * 30 * 60)))
-                        .font(.system(size: 18, design: .monospaced))
+                        .font(.system(size: 24, design: .monospaced))
                         .foregroundStyle(TV.ink3)
                         .frame(width: TV.slotW * 2, height: TV.timeH, alignment: .leading)
-                        .padding(.leading, 18)
+                        .padding(.leading, 22)
                 }
             }
         }
@@ -279,14 +530,25 @@ struct EPGGuideView: View {
     // MARK: - Actions
 
     private func tune(_ channel: Channel) {
-        guard let idx = channels.firstIndex(where: { $0.id == channel.id }) else { return }
+        guard let idx = guideModel.channels.firstIndex(where: { $0.id == channel.id }) else { return }
         playback = PlaybackRequest(channelIndex: idx, channel: channel)
     }
 
     private func focusGuide(on channel: Channel) {
         focusedChannelID = channel.id
-        dismissedChannelID = channel.id
+        ensureVisibleGuideWindow(channelID: channel.id, force: true)
         restoreFocusTarget = focusTarget(for: channel)
+        dismissedChannelID = nil
+        DispatchQueue.main.async {
+            dismissedChannelID = channel.id
+        }
+    }
+
+    private func returnToGuide(from channel: Channel) {
+        lastWatchedChannel = channel
+        PlayerView.prepareForGuideReturn()
+        clearPlayback()
+        focusGuide(on: channel)
     }
 
     private func clearPlayback() {
@@ -295,24 +557,22 @@ struct EPGGuideView: View {
     }
 
     private func changeFullScreenChannel(by delta: Int) {
-        guard !channels.isEmpty,
+        guard !guideModel.channels.isEmpty,
               let playback else { return }
-        let nextIndex = (playback.channelIndex + delta + channels.count) % channels.count
-        let channel = channels[nextIndex]
+        let nextIndex = (playback.channelIndex + delta + guideModel.channels.count) % guideModel.channels.count
+        let channel = guideModel.channels[nextIndex]
         self.playback = PlaybackRequest(channelIndex: nextIndex, channel: channel)
         isFullScreenPlayerFocused = true
     }
 
     private var currentFocusedSlot: ProgramSlot? {
-        guard let target = focusedProgramTarget,
-              let channel = channels.first(where: { $0.id == target.channelID }) else { return nil }
-        return EPGSchedule.makeSlots(programs(for: channel), from: windowStart, to: windowEnd)
-            .first { $0.id == target.slotID }
+        guard let target = focusedProgramTarget else { return nil }
+        return slot(for: target)
     }
 
     private var currentFocusedTimeRange: String {
         guard let slot = currentFocusedSlot else { return "" }
-        return EPGTimeFormatting.range(start: slot.start, end: slot.end)
+        return slot.timeRange
     }
 
     private var currentFocusedDescription: String {
@@ -329,7 +589,7 @@ struct EPGGuideView: View {
     }
 
     private func focusTarget(for channel: Channel, at time: Date) -> ProgramFocusTarget? {
-        let slots = EPGSchedule.makeSlots(programs(for: channel), from: windowStart, to: windowEnd)
+        let slots = guideModel.guideRowsByID[channel.id]?.slots ?? []
         let slot = slots.first { $0.start <= time && time < $0.end }
             ?? slots.min { lhs, rhs in
                 abs(lhs.midpoint.timeIntervalSince(time)) < abs(rhs.midpoint.timeIntervalSince(time))
@@ -346,11 +606,12 @@ struct EPGGuideView: View {
            previousChannelID != target.channelID,
            !preservingVerticalFocusTime,
            let anchorTime = guideFocusTime,
-           let channel = channels.first(where: { $0.id == target.channelID }),
+           let channel = guideModel.channels.first(where: { $0.id == target.channelID }),
            let correctedTarget = focusTarget(for: channel, at: anchorTime),
            correctedTarget != target {
             preservingVerticalFocusTime = true
             focusedChannelID = target.channelID
+            ensureVisibleGuideWindow(channelID: target.channelID)
             focusedProgramTarget = correctedTarget
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                 preservingVerticalFocusTime = false
@@ -359,6 +620,7 @@ struct EPGGuideView: View {
         }
 
         focusedChannelID = target.channelID
+        ensureVisibleGuideWindow(channelID: target.channelID)
         guard previousChannelID == target.channelID,
               !preservingVerticalFocusTime,
               let slot = slot(for: target) else { return }
@@ -366,95 +628,124 @@ struct EPGGuideView: View {
     }
 
     private func slot(for target: ProgramFocusTarget) -> ProgramSlot? {
-        guard let channel = channels.first(where: { $0.id == target.channelID }) else { return nil }
-        return EPGSchedule.makeSlots(programs(for: channel), from: windowStart, to: windowEnd)
-            .first { $0.id == target.slotID }
+        guideModel.guideRowsByID[target.channelID]?.slots.first { $0.id == target.slotID }
     }
 
-    private func programs(for channel: Channel) -> [EPGProgram] {
-        var programs: [EPGProgram] = []
-        for key in EPGSchedule.epgKeys(for: channel, epgData: channel.epgDataID.flatMap { epgDataByID[$0] }) {
-            programs.append(contentsOf: byTvgID[key] ?? [])
+    private var focusedGuideRowIndex: Int {
+        if let focusedChannelID,
+           let index = guideModel.guideRows.firstIndex(where: { $0.id == focusedChannelID }) {
+            return index
         }
-        return programs.sorted { $0.startTime < $1.startTime }
+        if let lastWatchedChannel,
+           let index = guideModel.guideRows.firstIndex(where: { $0.id == lastWatchedChannel.id }) {
+            return index
+        }
+        return 0
+    }
+
+    private var visibleGuideRows: ArraySlice<ChannelGuideRow> {
+        guideModel.guideRows[visibleGuideRowRange]
+    }
+
+    private var visibleGuideRowRange: Range<Int> {
+        guard !guideModel.guideRows.isEmpty else { return 0..<0 }
+        guard visibleGuideRowBounds.lowerBound >= 0,
+              visibleGuideRowBounds.upperBound <= guideModel.guideRows.count,
+              !visibleGuideRowBounds.isEmpty else {
+            return guideRowBounds(around: focusedGuideRowIndex)
+        }
+        return visibleGuideRowBounds
+    }
+
+    private func guideTopSpacerHeight(for rows: ArraySlice<ChannelGuideRow>) -> CGFloat {
+        CGFloat(rows.startIndex) * TV.guideRowStride
+    }
+
+    private func guideBottomSpacerHeight(for rows: ArraySlice<ChannelGuideRow>) -> CGFloat {
+        CGFloat(guideModel.guideRows.count - rows.endIndex) * TV.guideRowStride
+    }
+
+    private func prefetchLogos(for rows: ArraySlice<ChannelGuideRow>) {
+        guard let serverURL = authManager.serverURL else { return }
+        let urls = rows.compactMap { Self.logoURL(for: $0.channel, serverURL: serverURL) }
+        ChannelLogoCache.prefetch(urls)
+    }
+
+    private func guideRowBounds(around index: Int) -> Range<Int> {
+        guard !guideModel.guideRows.isEmpty else { return 0..<0 }
+        let clampedIndex = index.clamped(to: 0...(guideModel.guideRows.count - 1))
+        let rowCount = min(guideModel.guideRows.count, guideRowWindowSize)
+        let lowerBound = min(max(clampedIndex - rowCount / 2, 0), guideModel.guideRows.count - rowCount)
+        return lowerBound..<(lowerBound + rowCount)
+    }
+
+    private func ensureVisibleGuideWindow(channelID: Channel.ID?, force: Bool = false) {
+        guard let channelID,
+              let index = guideModel.guideRows.firstIndex(where: { $0.id == channelID }) else {
+            ensureVisibleGuideWindow(around: focusedGuideRowIndex, force: force)
+            return
+        }
+        ensureVisibleGuideWindow(around: index, force: force)
+    }
+
+    private func ensureVisibleGuideWindow(around index: Int, force: Bool = false) {
+        guard !guideModel.guideRows.isEmpty else {
+            visibleGuideRowBounds = 0..<0
+            return
+        }
+
+        if !force,
+           visibleGuideRowBounds.lowerBound >= 0,
+           visibleGuideRowBounds.upperBound <= guideModel.guideRows.count,
+           visibleGuideRowBounds.contains(index) {
+            let rowsBeforeEdge = index - visibleGuideRowBounds.lowerBound
+            let rowsAfterEdge = visibleGuideRowBounds.upperBound - index - 1
+            if rowsBeforeEdge >= guideRowWindowEdgeBuffer,
+               rowsAfterEdge >= guideRowWindowEdgeBuffer {
+                return
+            }
+        }
+
+        let bounds = guideRowBounds(around: index)
+        if visibleGuideRowBounds != bounds {
+            visibleGuideRowBounds = bounds
+        }
+    }
+
+    private static func logoURL(for channel: Channel, serverURL: URL) -> URL? {
+        guard let logoID = channel.logoID else { return nil }
+        return serverURL.appending(path: "api/channels/logos/\(logoID)/cache/")
     }
 
     // MARK: - Data loading
 
     private func load() async {
-        guard let serverURL = authManager.serverURL,
-              let token     = authManager.accessToken else { return }
-        isLoading    = true
-        errorMessage = nil
-        defer { isLoading = false }
-        do {
-            try await fetch(serverURL: serverURL, token: token)
-        } catch DispatcharrError.unauthorized {
-            do {
-                let fresh = try await authManager.refreshAccessToken(using: client)
-                try await fetch(serverURL: serverURL, token: fresh)
-            } catch {
-                errorMessage = (error as? DispatcharrError)?.errorDescription ?? error.localizedDescription
-            }
-        } catch {
-            errorMessage = (error as? DispatcharrError)?.errorDescription ?? error.localizedDescription
-        }
-    }
-
-    private func fetch(serverURL: URL, token: String) async throws {
-        channels = try await client.fetchChannels(serverURL: serverURL, token: token)
-            .sorted(by: Self.channelSort)
-        do {
-            epgDataByID = Dictionary(
-                uniqueKeysWithValues: try await client.fetchEPGData(serverURL: serverURL, token: token)
-                    .map { ($0.id, $0) }
-            )
-        } catch let error as DispatcharrError {
-            if case .unauthorized = error { throw error }
-            epgDataByID = [:]
-        } catch {
-            epgDataByID = [:]
-        }
-
-        let pgms: [EPGProgram]
-        do {
-            pgms = try await client.fetchEPGGrid(
-                startTime: windowStart,
-                endTime: windowEnd,
-                serverURL: serverURL,
-                token: token
-            )
-        } catch {
-            // Fall back to currently-airing programs if grid endpoint is unavailable
-            let uuids = channels.map(\.uuid).filter { !$0.isEmpty }
-            guard !uuids.isEmpty else { return }
-            pgms = try await client.fetchCurrentPrograms(
-                channelUUIDs: uuids, serverURL: serverURL, token: token
-            )
-        }
-
-        byTvgID = Dictionary(
-            grouping: pgms.compactMap { program -> EPGProgram? in
-                guard let tvgID = program.tvgID,
-                      !EPGSchedule.normalizedEPGKey(tvgID).isEmpty else { return nil }
-                return program
-            },
-            by: { EPGSchedule.normalizedEPGKey($0.tvgID ?? "") }
+        await guideModel.load(
+            serverURL: authManager.serverURL,
+            token: authManager.accessToken,
+            windowStart: windowStart,
+            windowEnd: windowEnd,
+            authManager: authManager
         )
+        ensureVisibleGuideWindow(channelID: focusedChannelID ?? lastWatchedChannel?.id, force: true)
+        setInitialGuideFocusIfNeeded(rows: guideModel.guideRows)
     }
 
-    private static func channelSort(_ lhs: Channel, _ rhs: Channel) -> Bool {
-        switch (lhs.channelNumber, rhs.channelNumber) {
-        case let (l?, r?) where l != r:
-            return l < r
-        case (_?, nil):
-            return true
-        case (nil, _?):
-            return false
-        default:
-            return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+    private func setInitialGuideFocusIfNeeded(rows: [ChannelGuideRow]) {
+        guard focusedProgramTarget == nil,
+              playback == nil,
+              let firstRow = rows.first,
+              let firstSlot = firstRow.slots.first else { return }
+
+        let target = ProgramFocusTarget(channelID: firstRow.channel.id, slotID: firstSlot.id)
+        focusedChannelID = firstRow.channel.id
+        guideFocusTime = firstSlot.midpoint
+        ensureVisibleGuideWindow(channelID: firstRow.channel.id, force: true)
+        DispatchQueue.main.async {
+            focusedProgramTarget = target
         }
     }
+
 }
 
 private extension View {
@@ -476,15 +767,20 @@ private struct SuppressedFocusButtonStyle: ButtonStyle {
     }
 }
 
-private struct EPGProgramRow: View {
+private struct EPGProgramRow: View, Equatable {
     let channelID: Channel.ID
     let slots:     [ProgramSlot]
     let now:       Date
     let onTune:    () -> Void
-    let focusedChannelID: Channel.ID?
+    let isRowFocused: Bool
     let focusedProgramTarget: FocusState<ProgramFocusTarget?>.Binding
 
-    private var isRowFocused: Bool { focusedChannelID == channelID }
+    nonisolated static func == (lhs: EPGProgramRow, rhs: EPGProgramRow) -> Bool {
+        lhs.channelID == rhs.channelID
+        && lhs.slots == rhs.slots
+        && lhs.now == rhs.now
+        && lhs.isRowFocused == rhs.isRowFocused
+    }
 
     var body: some View {
         HStack(spacing: 4) {
@@ -537,7 +833,7 @@ private struct EPGTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(slot.title)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 24, weight: .semibold))
                 .foregroundStyle(
                     isCurrent ? Color(red: 0.84, green: 1.0, blue: 0.97)
                     : slot.isGap ? TV.ink3
@@ -546,18 +842,18 @@ private struct EPGTile: View {
                 .lineLimit(1)
             if shouldShowDescription, let description = slot.description {
                 Text(description)
-                    .font(.system(size: 14, weight: .regular))
+                    .font(.system(size: 18, weight: .regular))
                     .foregroundStyle(isCurrent ? TV.ink.opacity(0.86) : TV.ink2)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
             Text(timeRange)
-                .font(.system(size: 13, design: .monospaced))
+                .font(.system(size: 17, design: .monospaced))
                 .foregroundStyle(TV.ink3)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 22)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(tileBg)
         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -580,27 +876,31 @@ private struct EPGTile: View {
     }
 
     private var timeRange: String {
-        EPGTimeFormatting.range(start: slot.start, end: slot.end)
+        slot.timeRange
     }
 }
 
 // MARK: - Channel rail
 
-private struct ChannelRailCell: View {
+private struct ChannelRailCell: View, Equatable {
     let channel: Channel
     let focused: Bool
     @Environment(AuthManager.self) private var authManager
 
+    nonisolated static func == (lhs: ChannelRailCell, rhs: ChannelRailCell) -> Bool {
+        lhs.channel == rhs.channel && lhs.focused == rhs.focused
+    }
+
     var body: some View {
         VStack(alignment: .center, spacing: 6) {
             channelLogo
-                .frame(width: 120, height: 64, alignment: .center)
+                .frame(width: 160, height: 82, alignment: .center)
             Text(channelLabel)
-                .font(.system(size: 15, weight: .bold, design: .monospaced))
+                .font(.system(size: 22, weight: .bold, design: .monospaced))
                 .foregroundStyle(focused ? TV.ink : TV.ink3)
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .frame(maxWidth: TV.railW - 16)
+                .frame(maxWidth: TV.railW - 20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         .background(focused ? TV.panel2 : TV.bg)
@@ -621,13 +921,7 @@ private struct ChannelRailCell: View {
         if let serverURL = authManager.serverURL,
            let logoID    = channel.logoID {
             let url = serverURL.appending(path: "api/channels/logos/\(logoID)/cache/")
-            AsyncImage(url: url) { phase in
-                if case .success(let img) = phase {
-                    img.resizable().scaledToFit()
-                } else {
-                    monogram
-                }
-            }
+            CachedChannelLogo(url: url, placeholder: AnyView(monogram))
         } else {
             monogram
         }
@@ -637,7 +931,7 @@ private struct ChannelRailCell: View {
         ZStack {
             RoundedRectangle(cornerRadius: 6).fill(monogramBg)
             Text(initials)
-                .font(.system(size: 20, weight: .heavy, design: .rounded))
+                .font(.system(size: 28, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white)
         }
         .padding(4)
@@ -654,5 +948,27 @@ private struct ChannelRailCell: View {
         let words = channel.name.uppercased().split(separator: " ")
         let letters = words.prefix(2).compactMap { $0.first }.map(String.init)
         return letters.count >= 2 ? letters.joined() : String(channel.name.prefix(3).uppercased())
+    }
+}
+
+private struct CachedChannelLogo: View {
+    let url: URL
+    let placeholder: AnyView
+
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                placeholder
+            }
+        }
+        .task(id: url) {
+            image = await ChannelLogoCache.image(for: url)
+        }
     }
 }

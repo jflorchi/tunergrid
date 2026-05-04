@@ -16,11 +16,13 @@ enum TV {
     static let inkUIColor = UIColor(white: 0.93, alpha: 1)
     static let mutedInkUIColor = UIColor(white: 0.65, alpha: 1)
 
-    static let rowH: CGFloat = 96
-    static let railW: CGFloat = 168
-    static let slotW: CGFloat = 280
-    static let topBarH: CGFloat = 100
-    static let timeH: CGFloat = 48
+    static let rowH: CGFloat = 120
+    static let guideRowStride: CGFloat = rowH + 1
+    static let railW: CGFloat = 216
+    static let slotW: CGFloat = 340
+    static let topBarH: CGFloat = 124
+    static let timeH: CGFloat = 60
+    static let guideBottomPadding: CGFloat = 72
     static let pxPerMin: CGFloat = slotW / 30
     static let totalSlots: Int = 14
     static let screenInset: CGFloat = 0
@@ -47,6 +49,20 @@ enum EPGTimeFormatting {
     }()
 
     static func range(start: Date, end: Date) -> String {
-        "\(rangeFormatter.string(from: start).lowercased()) - \(rangeFormatter.string(from: end).lowercased())"
+        let formatter = threadRangeFormatter()
+        return "\(formatter.string(from: start).lowercased()) - \(formatter.string(from: end).lowercased())"
+    }
+
+    private static func threadRangeFormatter() -> DateFormatter {
+        let key = "io.paratek.tunergrid.time.range"
+        let dictionary = Thread.current.threadDictionary
+        if let formatter = dictionary[key] as? DateFormatter {
+            return formatter
+        }
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "h:mma"
+        dictionary[key] = formatter
+        return formatter
     }
 }

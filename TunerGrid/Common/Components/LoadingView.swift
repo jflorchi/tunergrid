@@ -2,11 +2,11 @@ import SwiftUI
 
 struct LoadingView: View {
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 28) {
             ProgressView()
                 .controlSize(.large)
             Text("Loading…")
-                .font(.headline)
+                .font(.system(size: 30, weight: .semibold))
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

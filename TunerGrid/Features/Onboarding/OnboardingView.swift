@@ -23,7 +23,7 @@ struct OnboardingView: View {
                     connectionPanel
                     Spacer(minLength: 52)
                 }
-                .padding(.horizontal, 48)
+                .padding(.horizontal, 64)
             }
         }
     }
@@ -34,14 +34,14 @@ struct OnboardingView: View {
                 Image("AppLogo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 64, height: 64)
+                    .frame(width: 78, height: 78)
                 (Text("Tuner").foregroundStyle(TV.ink)
                  + Text("Grid").foregroundStyle(TV.accent))
-                    .font(.system(size: 36, weight: .bold))
+                    .font(.system(size: 44, weight: .bold))
             }
             Spacer()
             Text("SIGN IN")
-                .font(.system(size: 18, weight: .bold, design: .monospaced))
+                .font(.system(size: 24, weight: .bold, design: .monospaced))
                 .foregroundStyle(TV.ink3)
         }
         .frame(height: TV.topBarH)
@@ -49,21 +49,22 @@ struct OnboardingView: View {
 
     private var connectionPanel: some View {
         HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 26) {
                 Text("Connect to Server")
-                    .font(.system(size: 46, weight: .bold))
+                    .font(.system(size: 56, weight: .bold))
                     .foregroundStyle(TV.ink)
 
                 Text("Enter your Dispatcharr server details to load your channel guide.")
-                    .font(.system(size: 22, weight: .medium))
+                    .font(.system(size: 28, weight: .medium))
                     .foregroundStyle(TV.ink2)
                     .lineLimit(2)
             }
-            .frame(width: 520, alignment: .leading)
-            .padding(.trailing, 44)
+            .frame(width: 620, alignment: .leading)
+            .padding(.trailing, 56)
 
-            VStack(spacing: 20) {
+            VStack(spacing: 24) {
                 TextField("Server URL", text: $serverURLText)
+                    .font(.system(size: 26, weight: .medium))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .autocorrectionDisabled()
@@ -71,18 +72,20 @@ struct OnboardingView: View {
                     .accessibilityIdentifier("serverURLField")
 
                 TextField("Username", text: $username)
+                    .font(.system(size: 26, weight: .medium))
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .focused($focus, equals: .username)
                     .accessibilityIdentifier("usernameField")
 
                 SecureField("Password", text: $password)
+                    .font(.system(size: 26, weight: .medium))
                     .focused($focus, equals: .password)
                     .accessibilityIdentifier("passwordField")
 
                 if let error = errorMessage {
                     Text(error)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(Color(red: 1.0, green: 0.45, blue: 0.45))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -99,16 +102,16 @@ struct OnboardingView: View {
                             Image(systemName: "play.rectangle.fill")
                             Text("Connect")
                         }
-                        .font(.system(size: 24, weight: .bold))
+                        .font(.system(size: 30, weight: .bold))
                         .frame(maxWidth: .infinity)
                     }
                 }
                 .disabled(isLoading)
                 .accessibilityIdentifier("connectButton")
             }
-            .frame(width: 560)
+            .frame(width: 640)
         }
-        .padding(44)
+        .padding(56)
         .background(TV.panel.opacity(0.92))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay {
@@ -134,7 +137,7 @@ struct OnboardingView: View {
                             .frame(height: 72)
                     }
                 }
-                .padding(.horizontal, 48)
+                .padding(.horizontal, 64)
                 TV.line2.opacity(0.45).frame(height: 1)
             }
             Spacer()

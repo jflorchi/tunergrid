@@ -7,12 +7,22 @@ extension Comparable {
     }
 }
 
-struct ProgramSlot: Identifiable, Equatable {
+struct ProgramSlot: Identifiable, Equatable, Sendable {
     let title: String
     let description: String?
     let start: Date
     let end: Date
     let isGap: Bool
+    let timeRange: String
+
+    init(title: String, description: String?, start: Date, end: Date, isGap: Bool) {
+        self.title = title
+        self.description = description
+        self.start = start
+        self.end = end
+        self.isGap = isGap
+        self.timeRange = EPGTimeFormatting.range(start: start, end: end)
+    }
 
     var id: TimeInterval { start.timeIntervalSinceReferenceDate }
 
