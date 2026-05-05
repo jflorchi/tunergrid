@@ -32,6 +32,7 @@ private struct GuideSnapshot: Sendable {
 @MainActor
 private enum ChannelLogoCache {
     private static let cache = NSCache<NSURL, UIImage>()
+    private static var inFlight: [NSURL: Task<UIImage?, Never>] = [:]
 
     static func cachedImage(for url: URL) -> UIImage? {
         cache.object(forKey: url as NSURL)
@@ -42,16 +43,30 @@ private enum ChannelLogoCache {
             return image
         }
 
-        guard let (data, response) = try? await URLSession.shared.data(from: url),
-              Self.isSuccessful(response),
-              !Task.isCancelled,
-              let image = UIImage(data: data) else {
-            return nil
+        let key = url as NSURL
+        if let task = inFlight[key] {
+            return await task.value
         }
 
-        let thumbnail = image.preparingThumbnail(of: CGSize(width: 320, height: 164)) ?? image
-        cache.setObject(thumbnail, forKey: url as NSURL)
-        return thumbnail
+        let task = Task<UIImage?, Never> {
+            guard let (data, response) = try? await URLSession.shared.data(from: url),
+                  Self.isSuccessful(response),
+                  !Task.isCancelled,
+                  let image = UIImage(data: data) else {
+                return nil
+            }
+
+            return image.preparingThumbnail(of: CGSize(width: 320, height: 164)) ?? image
+        }
+        inFlight[key] = task
+
+        let image = await task.value
+        inFlight[key] = nil
+
+        if let image {
+            cache.setObject(image, forKey: key)
+        }
+        return image
     }
 
     static func prefetch(_ urls: [URL]) {
@@ -80,6 +95,7 @@ private final class EPGGuideViewModel {
     private(set) var errorMessage: String?
 
     private let client = DispatcharrClient()
+    private var loadGeneration = 0
 
     func load(
         serverURL: URL?,
@@ -90,25 +106,51 @@ private final class EPGGuideViewModel {
     ) async {
         guard let serverURL, let token else { return }
 
+        loadGeneration += 1
+        let generation = loadGeneration
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if generation == loadGeneration {
+                isLoading = false
+            }
+        }
 
         do {
-            try await fetch(serverURL: serverURL, token: token, windowStart: windowStart, windowEnd: windowEnd)
+            try await fetch(
+                serverURL: serverURL,
+                token: token,
+                windowStart: windowStart,
+                windowEnd: windowEnd,
+                generation: generation
+            )
         } catch DispatcharrError.unauthorized {
             do {
                 let fresh = try await authManager.refreshAccessToken(using: client)
-                try await fetch(serverURL: serverURL, token: fresh, windowStart: windowStart, windowEnd: windowEnd)
+                try await fetch(
+                    serverURL: serverURL,
+                    token: fresh,
+                    windowStart: windowStart,
+                    windowEnd: windowEnd,
+                    generation: generation
+                )
             } catch {
+                guard generation == loadGeneration else { return }
                 errorMessage = (error as? DispatcharrError)?.errorDescription ?? error.localizedDescription
             }
         } catch {
+            guard generation == loadGeneration else { return }
             errorMessage = (error as? DispatcharrError)?.errorDescription ?? error.localizedDescription
         }
     }
 
-    private func fetch(serverURL: URL, token: String, windowStart: Date, windowEnd: Date) async throws {
+    private func fetch(
+        serverURL: URL,
+        token: String,
+        windowStart: Date,
+        windowEnd: Date,
+        generation: Int
+    ) async throws {
         async let channelsTask = client.fetchChannels(serverURL: serverURL, token: token)
         async let epgDataTask = fetchEPGData(serverURL: serverURL, token: token)
 
@@ -126,15 +168,14 @@ private final class EPGGuideViewModel {
         } catch {
             let uuids = fetchedChannels.map(\.uuid).filter { !$0.isEmpty }
             guard !uuids.isEmpty else {
-                apply(
-                    await Self.snapshot(
-                        channels: fetchedChannels,
-                        programs: [],
-                        epgDataByID: fetchedEPGDataByID,
-                        windowStart: windowStart,
-                        windowEnd: windowEnd
-                    )
+                let snapshot = await Self.snapshot(
+                    channels: fetchedChannels,
+                    programs: [],
+                    epgDataByID: fetchedEPGDataByID,
+                    windowStart: windowStart,
+                    windowEnd: windowEnd
                 )
+                apply(snapshot, generation: generation)
                 return
             }
 
@@ -145,15 +186,14 @@ private final class EPGGuideViewModel {
             )
         }
 
-        apply(
-            await Self.snapshot(
-                channels: fetchedChannels,
-                programs: programs,
-                epgDataByID: fetchedEPGDataByID,
-                windowStart: windowStart,
-                windowEnd: windowEnd
-            )
+        let snapshot = await Self.snapshot(
+            channels: fetchedChannels,
+            programs: programs,
+            epgDataByID: fetchedEPGDataByID,
+            windowStart: windowStart,
+            windowEnd: windowEnd
         )
+        apply(snapshot, generation: generation)
     }
 
     private func fetchEPGData(serverURL: URL, token: String) async throws -> [Int: EPGData] {
@@ -170,7 +210,8 @@ private final class EPGGuideViewModel {
         }
     }
 
-    private func apply(_ snapshot: GuideSnapshot) {
+    private func apply(_ snapshot: GuideSnapshot, generation: Int) {
+        guard generation == loadGeneration else { return }
         channels = snapshot.channels
         byTvgID = snapshot.byTvgID
         epgDataByID = snapshot.epgDataByID
@@ -246,6 +287,8 @@ private final class EPGGuideViewModel {
 // MARK: - EPGGuideView
 
 struct EPGGuideView: View {
+    let refreshID: UUID
+
     @Environment(AuthManager.self) private var authManager
     @State private var guideModel = EPGGuideViewModel()
     @State private var now                = Date()
@@ -312,6 +355,9 @@ struct EPGGuideView: View {
             now = tick
         }
         .onChange(of: windowStart) { _, _ in
+            Task { await load() }
+        }
+        .onChange(of: refreshID) { _, _ in
             Task { await load() }
         }
         .onChange(of: focusedProgramTarget) { _, target in

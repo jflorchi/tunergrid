@@ -31,12 +31,23 @@ enum DispatcharrError: LocalizedError, Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool {
         switch (lhs, rhs) {
         case (.invalidURL, .invalidURL): return true
-        case (.unauthorized, .unauthorized): return true
+        case let (.unauthorized(a), .unauthorized(b)): return a == b
         case (.serverError(let a), .serverError(let b)): return a == b
-        case (.decodingFailure, .decodingFailure): return true
-        case (.networkFailure, .networkFailure): return true
-        case (.keychainFailure, .keychainFailure): return true
+        case let (.decodingFailure(a), .decodingFailure(b)):
+            return compareErrors(a, b)
+        case let (.networkFailure(a), .networkFailure(b)):
+            return compareErrors(a, b)
+        case let (.keychainFailure(a), .keychainFailure(b)):
+            return a == b
         default: return false
         }
+    }
+
+    private static func compareErrors(_ lhs: Error, _ rhs: Error) -> Bool {
+        let lhsError = lhs as NSError
+        let rhsError = rhs as NSError
+        return lhsError.domain == rhsError.domain
+            && lhsError.code == rhsError.code
+            && lhsError.localizedDescription == rhsError.localizedDescription
     }
 }

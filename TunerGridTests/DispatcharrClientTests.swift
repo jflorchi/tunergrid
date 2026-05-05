@@ -186,3 +186,34 @@ struct DispatcharrClientTests {
         #expect(url?.query() == nil)
     }
 }
+
+@Suite("DispatcharrError")
+struct DispatcharrErrorTests {
+    @Test("unauthorized equality includes the message")
+    func unauthorizedEqualityIncludesMessage() {
+        #expect(
+            DispatcharrError.unauthorized("No active account found.")
+            == .unauthorized("No active account found.")
+        )
+        #expect(
+            DispatcharrError.unauthorized("No active account found.")
+            != .unauthorized(nil)
+        )
+        #expect(
+            DispatcharrError.unauthorized("No active account found.")
+            != .unauthorized("Different message")
+        )
+    }
+
+    @Test("keychain equality includes the message")
+    func keychainEqualityIncludesMessage() {
+        #expect(
+            DispatcharrError.keychainFailure("Unable to store credentials.")
+            == .keychainFailure("Unable to store credentials.")
+        )
+        #expect(
+            DispatcharrError.keychainFailure("Unable to store credentials.")
+            != .keychainFailure("Different error")
+        )
+    }
+}

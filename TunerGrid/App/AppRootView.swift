@@ -4,7 +4,7 @@ struct AppRootView: View {
     @Environment(AuthManager.self) private var authManager
     @Environment(\.scenePhase) private var scenePhase
 
-    @State private var authenticatedContentID = UUID()
+    @State private var authenticatedRefreshID = UUID()
     @State private var backgroundedAt: Date?
 
     private let freshRestoreThreshold: TimeInterval = 2 * 60
@@ -12,8 +12,7 @@ struct AppRootView: View {
     var body: some View {
         Group {
             if authManager.isAuthenticated {
-                EPGGuideView()
-                    .id(authenticatedContentID)
+                EPGGuideView(refreshID: authenticatedRefreshID)
             } else {
                 OnboardingView()
             }
@@ -39,6 +38,6 @@ struct AppRootView: View {
               Date().timeIntervalSince(backgroundedAt) >= freshRestoreThreshold else {
             return
         }
-        authenticatedContentID = UUID()
+        authenticatedRefreshID = UUID()
     }
 }
