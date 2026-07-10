@@ -3,6 +3,7 @@ options:
   bundleIdPrefix: io.paratek
   deploymentTarget:
     tvOS: "17.0"
+    iOS: "17.0"
   createIntermediateGroups: true
   generateEmptyDirectories: true
 
@@ -14,18 +15,28 @@ settings:
     DEVELOPMENT_TEAM: 5C429WXXK5
     CODE_SIGN_STYLE: Automatic
 
+packages:
+  GoogleCast:
+    url: https://github.com/SRGSSR/google-cast-sdk
+    exactVersion: 4.8.4
+
 targets:
   TunerGrid:
     type: application
     platform: tvOS
     deploymentTarget: "17.0"
     sources:
-      - path: TunerGrid
+      - path: Shared
+      - path: Apps/TVApp
+        excludes:
+          - Config/**
+    resources:
+      - path: Apps/TVApp/Resources
     dependencies:
       - framework: Carthage/Build/TVVLCKit.xcframework
         embed: true
     info:
-      path: TunerGrid/Info.plist
+      path: Apps/TVApp/Config/Info.plist
       properties:
         CFBundleDisplayName: TunerGrid
         NSAppTransportSecurity:
@@ -37,6 +48,53 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.paratek.TunerGrid
         ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
+
+  TunerGridiOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Shared
+      - path: Apps/iOSApp
+        excludes:
+          - Config/**
+    resources:
+      - path: Apps/iOSApp/Resources
+    dependencies:
+      - framework: Carthage/Build/MobileVLCKit.xcframework
+        embed: true
+      - package: GoogleCast
+    info:
+      path: Apps/iOSApp/Config/Info.plist
+      properties:
+        CFBundleDisplayName: TunerGrid
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        UILaunchStoryboardName: LaunchScreen
+        UIBackgroundModes:
+          - audio
+        NSLocalNetworkUsageDescription: TunerGrid uses your local network to discover Chromecast and other casting devices.
+        NSBluetoothAlwaysUsageDescription: TunerGrid uses Bluetooth only if needed by Chromecast discovery.
+        NSBonjourServices:
+          - _googlecast._tcp
+          - _CC1AD845._googlecast._tcp
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.paratek.TunerGridiOS
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        OTHER_LDFLAGS:
+          - $(inherited)
+          - -ObjC
+          - -lc++
 
   TunerGridTests:
     type: bundle.unit-test
@@ -64,3 +122,23 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.paratek.TunerGridUITests
         TEST_TARGET_NAME: TunerGrid
         GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  TunerGrid:
+    build:
+      targets:
+        TunerGrid: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - TunerGridTests
+        - TunerGridUITests
+
+  TunerGridiOS:
+    build:
+      targets:
+        TunerGridiOS: all
+    run:
+      config: Debug

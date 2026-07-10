@@ -1,0 +1,43 @@
+import SwiftUI
+
+struct IOSRootView: View {
+    @Environment(AuthManager.self) private var authManager
+    @Environment(\.scenePhase) private var scenePhase
+
+    @State private var authenticatedRefreshID = UUID()
+    @State private var backgroundedAt: Date?
+
+    private let freshRestoreThreshold: TimeInterval = 2 * 60
+
+    var body: some View {
+        Group {
+            if authManager.isAuthenticated {
+                IOSGuideView(refreshID: authenticatedRefreshID)
+            } else {
+                IOSOnboardingView()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background:
+                backgroundedAt = Date()
+            case .active:
+                refreshAuthenticatedContentIfNeeded()
+                backgroundedAt = nil
+            case .inactive:
+                break
+            @unknown default:
+                break
+            }
+        }
+    }
+
+    private func refreshAuthenticatedContentIfNeeded() {
+        guard authManager.isAuthenticated,
+              let backgroundedAt,
+              Date().timeIntervalSince(backgroundedAt) >= freshRestoreThreshold else {
+            return
+        }
+        authenticatedRefreshID = UUID()
+    }
+}

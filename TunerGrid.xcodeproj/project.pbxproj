@@ -7,59 +7,100 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0ED2E4E3DC6E102D305EEEE5 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1838D270EC6BB8EC4053EF56 /* LoadingView.swift */; };
-		0F34A663EBF5A7C04F959E83 /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5198B31E85D82301B54E0F37 /* AppRootView.swift */; };
-		100000000000000000000002 /* TVStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000001 /* TVStyle.swift */; };
-		100000000000000000000004 /* EPGSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000003 /* EPGSchedule.swift */; };
-		100000000000000000000006 /* PlayerHUDViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000005 /* PlayerHUDViews.swift */; };
-		100000000000000000000008 /* StreamMetadataFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000007 /* StreamMetadataFormatter.swift */; };
-		100000000000000000000010 /* EPGScheduleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000009 /* EPGScheduleTests.swift */; };
-		24FBED493D403B7530392E9A /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64D23AAD9112FA26CA102522 /* PlayerView.swift */; };
-		2AAB0353EB0EAC233B57FC1A /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7CB8D348874FBA579B67D1A /* ErrorView.swift */; };
-		3573036992A48614D0235724 /* Endpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B096B117D0905020A40D0D9 /* Endpoints.swift */; };
-		3C3E7717A1181778D0683DDF /* TVVLCKit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A71BEF7A88F9D50D69FAD55D /* TVVLCKit.xcframework */; };
-		4A2B7910B2DC467FA135DC39 /* DispatcharrError.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED82BC2DF5D03E7640F11AFD /* DispatcharrError.swift */; };
-		5611520E149AEC7C36C3A605 /* EPGProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 240EAA6F63D258DE1DB09A2A /* EPGProgram.swift */; };
-		5D5003A63C4482EA10EFF759 /* DispatcharrClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F9B8A8B64BD0E32C11FFC4 /* DispatcharrClientTests.swift */; };
-		69754B4A0E032E762BB42FE2 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E82B0F4D8E63BF003A893198 /* Channel.swift */; };
-		69B29A22E0736E03AC44208A /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 743BD67F8E73C2D722490B35 /* HTTPClient.swift */; };
-		78B6846C5B4A6F93B6F90C04 /* DispatcharrClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9370829CA947527F81EB99F1 /* DispatcharrClient.swift */; };
-		79DB24563696EC515E1D405C /* TVVLCKit.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = A71BEF7A88F9D50D69FAD55D /* TVVLCKit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		896161A56D965B1B260FF4B6 /* TunerGridApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 359507C9E9CE67FE58B6BE98 /* TunerGridApp.swift */; };
-		92B8A4FF10C179A4189819EA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3A7A4B12EE5408A53BB414CE /* Assets.xcassets */; };
-		9BF7D2E8B2DF97B671A4D74E /* TunerGridUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED37CD5C8030D2747F97C806 /* TunerGridUITests.swift */; };
-		ACA3A65C16235B1AE55D8F6B /* MockURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC11A524F5D79F2FD9EEA30E /* MockURLProtocol.swift */; };
-		C033B2712F3A70766FC73F74 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9318EDF2048FF21530037232 /* AuthManager.swift */; };
-		CCF1318FCA9360BC641E07ED /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1327FA689874F860B4C3E3C /* OnboardingView.swift */; };
-		ED25498A2955A144C55C3F64 /* ChannelListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93D3C668F8EB4B1978EEDECE /* ChannelListViewModelTests.swift */; };
-		FEA8B7329E3EE145025E904E /* EPGGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9007904454F4B3CC632A66E /* EPGGuideView.swift */; };
+		02CBF615387FCC8A06407AD8 /* GoogleCast in Frameworks */ = {isa = PBXBuildFile; productRef = 982402D0C2C2271B4233563F /* GoogleCast */; };
+		08E1A41D1A7D6ED405F09EBE /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D566AD668E6FB13BA2B1A4 /* HTTPClient.swift */; };
+		0B2CD17ED8F41E625163C079 /* IOSOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09FA11CDD9D52C4A7AFB2782 /* IOSOnboardingView.swift */; };
+		10FB4B2290EF897D9DE2E1D6 /* ChromecastManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A18AE50B2C6D8589CF86821 /* ChromecastManager.swift */; };
+		12FBA7DE69602695E63A4EC9 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF6557FA8012AE2B942A0936 /* LoadingView.swift */; };
+		145D55062B5DC825E29BA6AB /* DispatcharrClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6423E0DD0634917904E2B55 /* DispatcharrClient.swift */; };
+		16759429091E3008B5CE427A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AEFFD6BFA985E3BD880368B8 /* Assets.xcassets */; };
+		197B926D7D931EEB87A37E3F /* ChannelListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F7185FD2CB33F00365F63CC /* ChannelListViewModelTests.swift */; };
+		198FA30A047B66364793E514 /* EPGScheduleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4CA260F1EC6832D72AD3FC /* EPGScheduleTests.swift */; };
+		1A5ED7C7DA0362212E555032 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 65D8D83CC2CC276B19736278 /* Assets.xcassets */; };
+		1FB1193238F6B346C58532C4 /* TunerGridUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40BA418ADB9C1384840D0C4B /* TunerGridUITests.swift */; };
+		282AE94E646E0FD5E8A4C711 /* MockURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC45117CF7373682D187E94 /* MockURLProtocol.swift */; };
+		2A112E2F08CB82AE8A213569 /* EPGProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27985E692EDDC1F6355BBD7A /* EPGProgram.swift */; };
+		2AA455AD6A31F494C6F1A2F8 /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52B12918486ABAB1764119A7 /* ErrorView.swift */; };
+		30A209180FB388AB796A9F3C /* StreamMetadataFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7942AC200CC435BC71341A09 /* StreamMetadataFormatter.swift */; };
+		3832544209741C1F56542BA3 /* EPGSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12493A65DF414799F852855B /* EPGSchedule.swift */; };
+		3BD0795A57FFAD15418FAC0D /* Endpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED777C3C9AE41A89D6445E3 /* Endpoints.swift */; };
+		3CEAF79D8E90191A3B7C4766 /* Endpoints.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED777C3C9AE41A89D6445E3 /* Endpoints.swift */; };
+		3FC1BB4F32F9A7910B3A67F6 /* DispatcharrClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F771E2EECA0B5B33F632B8 /* DispatcharrClientTests.swift */; };
+		42579F5678CBAB095AB8C8F5 /* PlaybackAudioSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0459D31CF5D33A4BEB16436 /* PlaybackAudioSession.swift */; };
+		449B71733CECA843326B59DF /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52B12918486ABAB1764119A7 /* ErrorView.swift */; };
+		46B6C83CDCDC3BCD1A491EAB /* VLCPlaybackConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181D5BE8CBD8B571CBCF6F67 /* VLCPlaybackConfiguration.swift */; };
+		5293917AE917A8B7257E0348 /* EPGProgram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27985E692EDDC1F6355BBD7A /* EPGProgram.swift */; };
+		5A11B8EF295F513C76EB0808 /* PlayerHUDViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EABC3369333086CD1658522 /* PlayerHUDViews.swift */; };
+		5AA33144DCBE8862DF75AB69 /* VLCPlaybackConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 181D5BE8CBD8B571CBCF6F67 /* VLCPlaybackConfiguration.swift */; };
+		60F3F4FC7925B9E700008721 /* EPGGuideViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF74B56E524D7A49B562A15 /* EPGGuideViewModel.swift */; };
+		64019F6376948C001E904631 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BB00149F2786DE2ED21B9EE /* PlayerView.swift */; };
+		6785306059E7E2751DB0B13E /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E2D3C45EED14073435B982 /* AppRootView.swift */; };
+		68794CBD92A5E4BAA1421B82 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 0F85D271E549708034275372 /* LaunchScreen.storyboard */; };
+		704368AC4FD4DE4507A28220 /* EPGGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7C2237394F960B2A3AE268 /* EPGGuideView.swift */; };
+		722BC5BBFDF1753019B8D40D /* EPGTimeFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA75ECD34F4E6CDFB121B9D7 /* EPGTimeFormatting.swift */; };
+		74B70C6D23771DF16F9B0868 /* PlaybackAudioSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0459D31CF5D33A4BEB16436 /* PlaybackAudioSession.swift */; };
+		75B50593FA8D066206557B79 /* DispatcharrClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6423E0DD0634917904E2B55 /* DispatcharrClient.swift */; };
+		7E6A79EA2CE5B08E47ADB894 /* EPGTimeFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA75ECD34F4E6CDFB121B9D7 /* EPGTimeFormatting.swift */; };
+		815CA216C2B3DA3170646D92 /* IOSPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0961D361855327D68DD30A7 /* IOSPlayerView.swift */; };
+		81C64132FE900731350B284F /* EPGSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12493A65DF414799F852855B /* EPGSchedule.swift */; };
+		824B77B39F184C82440CDEA7 /* EPGGuideViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF74B56E524D7A49B562A15 /* EPGGuideViewModel.swift */; };
+		90652B88750A4DBDBCD861D6 /* DispatcharrError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A850B02E179F832980895715 /* DispatcharrError.swift */; };
+		9885E62AFFF7B89E4485DF3B /* TunerGridiOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2A167CDE62476C9C3D90C3 /* TunerGridiOSApp.swift */; };
+		9DB12173E3B8CB7683863786 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D34CD10DE086BED26C50B31 /* AuthManager.swift */; };
+		9DDCAFA084D37EF35E8A400C /* DispatcharrError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A850B02E179F832980895715 /* DispatcharrError.swift */; };
+		A207164965B8F2315C0174F9 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3B0AD016EE7180AE30A075 /* Channel.swift */; };
+		A2CF53D4B40C61C895A994D8 /* MobileVLCKit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1E1C78521CBD5BEE5BD045C4 /* MobileVLCKit.xcframework */; };
+		A8915781B281709AF9ADF7E8 /* TunerGridTVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3584F55179C0410609A1CB37 /* TunerGridTVApp.swift */; };
+		B59A8F805A16AAC81B8795B0 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D566AD668E6FB13BA2B1A4 /* HTTPClient.swift */; };
+		BD0640A5D0B8DCB1927E2C4E /* IOSRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B13EEC01321818EE585865C2 /* IOSRootView.swift */; };
+		C0A46119A743676B9D1688EF /* IOSGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1CECAD513B21EBB96B507EB /* IOSGuideView.swift */; };
+		D517176DE7F8D2D107F3FC4D /* TVVLCKit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DE41F4EA6E97A683754B20A /* TVVLCKit.xcframework */; };
+		D5F43830AEC7E2BA85E50294 /* AuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D34CD10DE086BED26C50B31 /* AuthManager.swift */; };
+		D65DC14188A018BF1208FAFB /* TVStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAAD3E7A20945D1F68724EC6 /* TVStyle.swift */; };
+		D9C3AB358D2BF7FD3D9D4744 /* StreamMetadataFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7942AC200CC435BC71341A09 /* StreamMetadataFormatter.swift */; };
+		D9FEF8CDB9684D1406822881 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF6557FA8012AE2B942A0936 /* LoadingView.swift */; };
+		DEAD287BB23138EE06DBC24A /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD3B0AD016EE7180AE30A075 /* Channel.swift */; };
+		E0BC79DB9FDA7C25C0D6D54F /* TVVLCKit.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 2DE41F4EA6E97A683754B20A /* TVVLCKit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		F9891E261F94E47AF809C23A /* MobileVLCKit.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1E1C78521CBD5BEE5BD045C4 /* MobileVLCKit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		FCB774DDF256AB644A298CFF /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A04C95194909DB4EC5B3C837 /* OnboardingView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		D44F94E18B1784804AB5A3A4 /* PBXContainerItemProxy */ = {
+		21192FB9A58B5DA0DDE6D02F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 0C664784FB355EB4499D9353 /* Project object */;
+			containerPortal = 4CBD780267201AB497159A57 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 69AAC664CC220C9882AC6953;
+			remoteGlobalIDString = 961D099579963E175EC10ECF;
 			remoteInfo = TunerGrid;
 		};
-		D5A36607F9AC393ADC5E5D2E /* PBXContainerItemProxy */ = {
+		FE35CB24E2259D52DD7E6DC1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 0C664784FB355EB4499D9353 /* Project object */;
+			containerPortal = 4CBD780267201AB497159A57 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 69AAC664CC220C9882AC6953;
+			remoteGlobalIDString = 961D099579963E175EC10ECF;
 			remoteInfo = TunerGrid;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		54FE25126629262228719A0F /* Embed Frameworks */ = {
+		73D040B1EE2D96F6DC56213C /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				79DB24563696EC515E1D405C /* TVVLCKit.xcframework in Embed Frameworks */,
+				E0BC79DB9FDA7C25C0D6D54F /* TVVLCKit.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		939FF86F8552CDF765F9D553 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				F9891E261F94E47AF809C23A /* MobileVLCKit.xcframework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -67,200 +108,379 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		100000000000000000000001 /* TVStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStyle.swift; sourceTree = "<group>"; };
-		100000000000000000000003 /* EPGSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGSchedule.swift; sourceTree = "<group>"; };
-		100000000000000000000005 /* PlayerHUDViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerHUDViews.swift; sourceTree = "<group>"; };
-		100000000000000000000007 /* StreamMetadataFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamMetadataFormatter.swift; sourceTree = "<group>"; };
-		100000000000000000000009 /* EPGScheduleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGScheduleTests.swift; sourceTree = "<group>"; };
-		1838D270EC6BB8EC4053EF56 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
-		21F9B8A8B64BD0E32C11FFC4 /* DispatcharrClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatcharrClientTests.swift; sourceTree = "<group>"; };
-		240EAA6F63D258DE1DB09A2A /* EPGProgram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGProgram.swift; sourceTree = "<group>"; };
-		3094E0796AE5EE5923145F24 /* TunerGrid.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TunerGrid.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		359507C9E9CE67FE58B6BE98 /* TunerGridApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunerGridApp.swift; sourceTree = "<group>"; };
-		3A7A4B12EE5408A53BB414CE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		5198B31E85D82301B54E0F37 /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
-		64D23AAD9112FA26CA102522 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
-		6EB197C95AB03EC863B4DEB7 /* TunerGridUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TunerGridUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		743BD67F8E73C2D722490B35 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
-		8683CEB790BA88F7EBE7B9C6 /* TunerGridTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TunerGridTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		9318EDF2048FF21530037232 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
-		9370829CA947527F81EB99F1 /* DispatcharrClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatcharrClient.swift; sourceTree = "<group>"; };
-		93D3C668F8EB4B1978EEDECE /* ChannelListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelListViewModelTests.swift; sourceTree = "<group>"; };
-		9B096B117D0905020A40D0D9 /* Endpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Endpoints.swift; sourceTree = "<group>"; };
-		A71BEF7A88F9D50D69FAD55D /* TVVLCKit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TVVLCKit.xcframework; path = Carthage/Build/TVVLCKit.xcframework; sourceTree = "<group>"; };
-		D1327FA689874F860B4C3E3C /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
-		D9007904454F4B3CC632A66E /* EPGGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGGuideView.swift; sourceTree = "<group>"; };
-		DC11A524F5D79F2FD9EEA30E /* MockURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockURLProtocol.swift; sourceTree = "<group>"; };
-		E82B0F4D8E63BF003A893198 /* Channel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Channel.swift; sourceTree = "<group>"; };
-		EB611E9A46E38E7D03F51DE4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		ED37CD5C8030D2747F97C806 /* TunerGridUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunerGridUITests.swift; sourceTree = "<group>"; };
-		ED82BC2DF5D03E7640F11AFD /* DispatcharrError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatcharrError.swift; sourceTree = "<group>"; };
-		F7CB8D348874FBA579B67D1A /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
+		09FA11CDD9D52C4A7AFB2782 /* IOSOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSOnboardingView.swift; sourceTree = "<group>"; };
+		0A18AE50B2C6D8589CF86821 /* ChromecastManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChromecastManager.swift; sourceTree = "<group>"; };
+		0BF74B56E524D7A49B562A15 /* EPGGuideViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGGuideViewModel.swift; sourceTree = "<group>"; };
+		0F85D271E549708034275372 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		12493A65DF414799F852855B /* EPGSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGSchedule.swift; sourceTree = "<group>"; };
+		181D5BE8CBD8B571CBCF6F67 /* VLCPlaybackConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCPlaybackConfiguration.swift; sourceTree = "<group>"; };
+		1E1C78521CBD5BEE5BD045C4 /* MobileVLCKit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = MobileVLCKit.xcframework; path = Carthage/Build/MobileVLCKit.xcframework; sourceTree = "<group>"; };
+		27985E692EDDC1F6355BBD7A /* EPGProgram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGProgram.swift; sourceTree = "<group>"; };
+		2DE41F4EA6E97A683754B20A /* TVVLCKit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TVVLCKit.xcframework; path = Carthage/Build/TVVLCKit.xcframework; sourceTree = "<group>"; };
+		3584F55179C0410609A1CB37 /* TunerGridTVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunerGridTVApp.swift; sourceTree = "<group>"; };
+		40BA418ADB9C1384840D0C4B /* TunerGridUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunerGridUITests.swift; sourceTree = "<group>"; };
+		4D7C2237394F960B2A3AE268 /* EPGGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGGuideView.swift; sourceTree = "<group>"; };
+		51D566AD668E6FB13BA2B1A4 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
+		52B12918486ABAB1764119A7 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorView.swift; sourceTree = "<group>"; };
+		56E2D3C45EED14073435B982 /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
+		5EABC3369333086CD1658522 /* PlayerHUDViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerHUDViews.swift; sourceTree = "<group>"; };
+		5ED777C3C9AE41A89D6445E3 /* Endpoints.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Endpoints.swift; sourceTree = "<group>"; };
+		65D8D83CC2CC276B19736278 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7942AC200CC435BC71341A09 /* StreamMetadataFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamMetadataFormatter.swift; sourceTree = "<group>"; };
+		7F7185FD2CB33F00365F63CC /* ChannelListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelListViewModelTests.swift; sourceTree = "<group>"; };
+		8624A42A6652D4FA1D95F137 /* TunerGridUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TunerGridUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8D34CD10DE086BED26C50B31 /* AuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthManager.swift; sourceTree = "<group>"; };
+		8DC45117CF7373682D187E94 /* MockURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockURLProtocol.swift; sourceTree = "<group>"; };
+		9BB00149F2786DE2ED21B9EE /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
+		A04C95194909DB4EC5B3C837 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		A850B02E179F832980895715 /* DispatcharrError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatcharrError.swift; sourceTree = "<group>"; };
+		AD4CA260F1EC6832D72AD3FC /* EPGScheduleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGScheduleTests.swift; sourceTree = "<group>"; };
+		AEFFD6BFA985E3BD880368B8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AF4595C5C4AEC4193C6AC207 /* TunerGridiOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TunerGridiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B13EEC01321818EE585865C2 /* IOSRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSRootView.swift; sourceTree = "<group>"; };
+		B6423E0DD0634917904E2B55 /* DispatcharrClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatcharrClient.swift; sourceTree = "<group>"; };
+		BF6557FA8012AE2B942A0936 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
+		C7F771E2EECA0B5B33F632B8 /* DispatcharrClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DispatcharrClientTests.swift; sourceTree = "<group>"; };
+		CAAD3E7A20945D1F68724EC6 /* TVStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVStyle.swift; sourceTree = "<group>"; };
+		D0459D31CF5D33A4BEB16436 /* PlaybackAudioSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackAudioSession.swift; sourceTree = "<group>"; };
+		DA2A167CDE62476C9C3D90C3 /* TunerGridiOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunerGridiOSApp.swift; sourceTree = "<group>"; };
+		DA75ECD34F4E6CDFB121B9D7 /* EPGTimeFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EPGTimeFormatting.swift; sourceTree = "<group>"; };
+		DD3B0AD016EE7180AE30A075 /* Channel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Channel.swift; sourceTree = "<group>"; };
+		E0961D361855327D68DD30A7 /* IOSPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSPlayerView.swift; sourceTree = "<group>"; };
+		E1CECAD513B21EBB96B507EB /* IOSGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSGuideView.swift; sourceTree = "<group>"; };
+		E39511A292AF253F32341369 /* TunerGridTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TunerGridTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FB94ADCA9E3F2A64C989F705 /* TunerGrid.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TunerGrid.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		DD5E6824FFCB1260EF01229B /* Frameworks */ = {
+		4468E4BF9FB9F69993134FD6 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3C3E7717A1181778D0683DDF /* TVVLCKit.xcframework in Frameworks */,
+				D517176DE7F8D2D107F3FC4D /* TVVLCKit.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		67DDC3BA730FEA629E841875 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A2CF53D4B40C61C895A994D8 /* MobileVLCKit.xcframework in Frameworks */,
+				02CBF615387FCC8A06407AD8 /* GoogleCast in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		069A176DC87B1A5D3D6E55E8 /* Networking */ = {
+		06428AB9DF1230581D7616E9 /* TunerGridUITests */ = {
 			isa = PBXGroup;
 			children = (
-				9318EDF2048FF21530037232 /* AuthManager.swift */,
-				9370829CA947527F81EB99F1 /* DispatcharrClient.swift */,
-				ED82BC2DF5D03E7640F11AFD /* DispatcharrError.swift */,
-				9B096B117D0905020A40D0D9 /* Endpoints.swift */,
-				743BD67F8E73C2D722490B35 /* HTTPClient.swift */,
-				647E1FA679580CF92818BA00 /* DTOs */,
-			);
-			path = Networking;
-			sourceTree = "<group>";
-		};
-		070A65AA24C43438D196B019 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				5198B31E85D82301B54E0F37 /* AppRootView.swift */,
-				359507C9E9CE67FE58B6BE98 /* TunerGridApp.swift */,
-			);
-			path = App;
-			sourceTree = "<group>";
-		};
-		150392C13D7DDAAB444FDDC0 /* Components */ = {
-			isa = PBXGroup;
-			children = (
-				F7CB8D348874FBA579B67D1A /* ErrorView.swift */,
-				1838D270EC6BB8EC4053EF56 /* LoadingView.swift */,
-			);
-			path = Components;
-			sourceTree = "<group>";
-		};
-		17FC8D9461FD1946B8B7FA0A /* EPGGuide */ = {
-			isa = PBXGroup;
-			children = (
-				100000000000000000000003 /* EPGSchedule.swift */,
-				D9007904454F4B3CC632A66E /* EPGGuideView.swift */,
-			);
-			path = EPGGuide;
-			sourceTree = "<group>";
-		};
-		1EB21C1F2EA90C3771D888CD /* VOD */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = VOD;
-			sourceTree = "<group>";
-		};
-		30F9223697B0DB97FA654A65 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				A71BEF7A88F9D50D69FAD55D /* TVVLCKit.xcframework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		647E1FA679580CF92818BA00 /* DTOs */ = {
-			isa = PBXGroup;
-			children = (
-				E82B0F4D8E63BF003A893198 /* Channel.swift */,
-				240EAA6F63D258DE1DB09A2A /* EPGProgram.swift */,
-			);
-			path = DTOs;
-			sourceTree = "<group>";
-		};
-		8121E802D5891C7027300D14 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				3094E0796AE5EE5923145F24 /* TunerGrid.app */,
-				8683CEB790BA88F7EBE7B9C6 /* TunerGridTests.xctest */,
-				6EB197C95AB03EC863B4DEB7 /* TunerGridUITests.xctest */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		8E3E6227DFE5658B30FC8DF5 = {
-			isa = PBXGroup;
-			children = (
-				D67AA1D62821EC98C6CA0A3B /* TunerGrid */,
-				A840CCFE3D44F9963B3D6B17 /* TunerGridTests */,
-				BDBEABA750E35E9286455E69 /* TunerGridUITests */,
-				30F9223697B0DB97FA654A65 /* Frameworks */,
-				8121E802D5891C7027300D14 /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		A840CCFE3D44F9963B3D6B17 /* TunerGridTests */ = {
-			isa = PBXGroup;
-			children = (
-				93D3C668F8EB4B1978EEDECE /* ChannelListViewModelTests.swift */,
-				21F9B8A8B64BD0E32C11FFC4 /* DispatcharrClientTests.swift */,
-				100000000000000000000009 /* EPGScheduleTests.swift */,
-				DC11A524F5D79F2FD9EEA30E /* MockURLProtocol.swift */,
-			);
-			path = TunerGridTests;
-			sourceTree = "<group>";
-		};
-		AD63796EACD77B2A9D915C20 /* Common */ = {
-			isa = PBXGroup;
-			children = (
-				100000000000000000000001 /* TVStyle.swift */,
-				150392C13D7DDAAB444FDDC0 /* Components */,
-			);
-			path = Common;
-			sourceTree = "<group>";
-		};
-		BDBEABA750E35E9286455E69 /* TunerGridUITests */ = {
-			isa = PBXGroup;
-			children = (
-				ED37CD5C8030D2747F97C806 /* TunerGridUITests.swift */,
+				40BA418ADB9C1384840D0C4B /* TunerGridUITests.swift */,
 			);
 			path = TunerGridUITests;
 			sourceTree = "<group>";
 		};
-		CD182DF49DCF5FF53C5B22BE /* Player */ = {
+		11595BE28193A275B0528B93 /* Player */ = {
 			isa = PBXGroup;
 			children = (
-				100000000000000000000005 /* PlayerHUDViews.swift */,
-				64D23AAD9112FA26CA102522 /* PlayerView.swift */,
-				100000000000000000000007 /* StreamMetadataFormatter.swift */,
+				E0961D361855327D68DD30A7 /* IOSPlayerView.swift */,
 			);
 			path = Player;
 			sourceTree = "<group>";
 		};
-		D67AA1D62821EC98C6CA0A3B /* TunerGrid */ = {
+		160E3ADBFB9DE6F542C28DDF /* App */ = {
 			isa = PBXGroup;
 			children = (
-				3A7A4B12EE5408A53BB414CE /* Assets.xcassets */,
-				EB611E9A46E38E7D03F51DE4 /* Info.plist */,
-				070A65AA24C43438D196B019 /* App */,
-				AD63796EACD77B2A9D915C20 /* Common */,
-				FE99FC39852D2A7FAAB283AF /* Features */,
-				069A176DC87B1A5D3D6E55E8 /* Networking */,
+				B13EEC01321818EE585865C2 /* IOSRootView.swift */,
+				DA2A167CDE62476C9C3D90C3 /* TunerGridiOSApp.swift */,
 			);
-			path = TunerGrid;
+			path = App;
 			sourceTree = "<group>";
 		};
-		DFA1D44E137A497F651A14FF /* Onboarding */ = {
+		1D5635AF7408CFF993F46C3F /* Guide */ = {
 			isa = PBXGroup;
 			children = (
-				D1327FA689874F860B4C3E3C /* OnboardingView.swift */,
+				0BF74B56E524D7A49B562A15 /* EPGGuideViewModel.swift */,
+			);
+			path = Guide;
+			sourceTree = "<group>";
+		};
+		1E84E250CBB6057477EAF986 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				1D5635AF7408CFF993F46C3F /* Guide */,
+				F4C62729A6C8B9ECFC196AD9 /* Player */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		2416E5D4692ED0D7799401D5 /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				F9284E7F45356DD170DD8F13 /* iOSApp */,
+				E287F10534F210FCDFBB17D6 /* TVApp */,
+			);
+			path = Apps;
+			sourceTree = "<group>";
+		};
+		25C3E3CC414D0300CE1527FC /* Guide */ = {
+			isa = PBXGroup;
+			children = (
+				E1CECAD513B21EBB96B507EB /* IOSGuideView.swift */,
+			);
+			path = Guide;
+			sourceTree = "<group>";
+		};
+		25E7DCCDD5161F9F3881DBBF /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				A04C95194909DB4EC5B3C837 /* OnboardingView.swift */,
 			);
 			path = Onboarding;
 			sourceTree = "<group>";
 		};
-		FE99FC39852D2A7FAAB283AF /* Features */ = {
+		4B12E703E75102CBBD883B32 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				17FC8D9461FD1946B8B7FA0A /* EPGGuide */,
-				DFA1D44E137A497F651A14FF /* Onboarding */,
-				CD182DF49DCF5FF53C5B22BE /* Player */,
-				1EB21C1F2EA90C3771D888CD /* VOD */,
+				56E2D3C45EED14073435B982 /* AppRootView.swift */,
+				3584F55179C0410609A1CB37 /* TunerGridTVApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		4F3747EE0BE0D89CF2A20379 = {
+			isa = PBXGroup;
+			children = (
+				2416E5D4692ED0D7799401D5 /* Apps */,
+				69C9304D87EB4E59D5263C24 /* Shared */,
+				E112827A490DDD27CAC3F415 /* TunerGridTests */,
+				06428AB9DF1230581D7616E9 /* TunerGridUITests */,
+				CBF0FAB66E9866DE57D3A802 /* Frameworks */,
+				BA0077018D91148B6354994E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		56B991B582B1DC374E47BC03 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				8D34CD10DE086BED26C50B31 /* AuthManager.swift */,
+				B6423E0DD0634917904E2B55 /* DispatcharrClient.swift */,
+				A850B02E179F832980895715 /* DispatcharrError.swift */,
+				5ED777C3C9AE41A89D6445E3 /* Endpoints.swift */,
+				51D566AD668E6FB13BA2B1A4 /* HTTPClient.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		635C925A62ABB75AF2988925 /* Player */ = {
+			isa = PBXGroup;
+			children = (
+				5EABC3369333086CD1658522 /* PlayerHUDViews.swift */,
+				9BB00149F2786DE2ED21B9EE /* PlayerView.swift */,
+			);
+			path = Player;
+			sourceTree = "<group>";
+		};
+		69C9304D87EB4E59D5263C24 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				95DE9EF83445F43D3FF5666B /* Core */,
+				94F72E68CB8F8DAFA5F8D3D7 /* DesignSystem */,
+				1E84E250CBB6057477EAF986 /* Features */,
+				6AE99AB6ABBBB0958EDF29D8 /* Services */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		6AE99AB6ABBBB0958EDF29D8 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				C7009141F0A3620FA42A4CED /* Guide */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		7F4F8C67E1A03462F8A3E7AB /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				CAAD3E7A20945D1F68724EC6 /* TVStyle.swift */,
+			);
+			path = Common;
+			sourceTree = "<group>";
+		};
+		847E0E8311C1CC3636380E4C /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AEFFD6BFA985E3BD880368B8 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		92840326F68E1FB6FED8EA1D /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				DD3B0AD016EE7180AE30A075 /* Channel.swift */,
+				27985E692EDDC1F6355BBD7A /* EPGProgram.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		94F72E68CB8F8DAFA5F8D3D7 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				F0C42FC44B1E2D24994C0752 /* Components */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		959CF8C26EC829682B162816 /* Utilities */ = {
+			isa = PBXGroup;
+			children = (
+				DA75ECD34F4E6CDFB121B9D7 /* EPGTimeFormatting.swift */,
+			);
+			path = Utilities;
+			sourceTree = "<group>";
+		};
+		95DE9EF83445F43D3FF5666B /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				92840326F68E1FB6FED8EA1D /* Models */,
+				56B991B582B1DC374E47BC03 /* Networking */,
+				959CF8C26EC829682B162816 /* Utilities */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		BA0077018D91148B6354994E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FB94ADCA9E3F2A64C989F705 /* TunerGrid.app */,
+				AF4595C5C4AEC4193C6AC207 /* TunerGridiOS.app */,
+				E39511A292AF253F32341369 /* TunerGridTests.xctest */,
+				8624A42A6652D4FA1D95F137 /* TunerGridUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C7009141F0A3620FA42A4CED /* Guide */ = {
+			isa = PBXGroup;
+			children = (
+				12493A65DF414799F852855B /* EPGSchedule.swift */,
+			);
+			path = Guide;
+			sourceTree = "<group>";
+		};
+		CBF0FAB66E9866DE57D3A802 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				1E1C78521CBD5BEE5BD045C4 /* MobileVLCKit.xcframework */,
+				2DE41F4EA6E97A683754B20A /* TVVLCKit.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		CEA14D2722A99118DDDE6413 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				09FA11CDD9D52C4A7AFB2782 /* IOSOnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		D41BBC0468DD68D837A314C8 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				65D8D83CC2CC276B19736278 /* Assets.xcassets */,
+				0F85D271E549708034275372 /* LaunchScreen.storyboard */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D66C83637C357D448D320AE8 /* Casting */ = {
+			isa = PBXGroup;
+			children = (
+				0A18AE50B2C6D8589CF86821 /* ChromecastManager.swift */,
+			);
+			path = Casting;
+			sourceTree = "<group>";
+		};
+		E112827A490DDD27CAC3F415 /* TunerGridTests */ = {
+			isa = PBXGroup;
+			children = (
+				7F7185FD2CB33F00365F63CC /* ChannelListViewModelTests.swift */,
+				C7F771E2EECA0B5B33F632B8 /* DispatcharrClientTests.swift */,
+				AD4CA260F1EC6832D72AD3FC /* EPGScheduleTests.swift */,
+				8DC45117CF7373682D187E94 /* MockURLProtocol.swift */,
+			);
+			path = TunerGridTests;
+			sourceTree = "<group>";
+		};
+		E287F10534F210FCDFBB17D6 /* TVApp */ = {
+			isa = PBXGroup;
+			children = (
+				4B12E703E75102CBBD883B32 /* App */,
+				7F4F8C67E1A03462F8A3E7AB /* Common */,
+				FE07B8B6B9C067BD025280F9 /* Features */,
+				847E0E8311C1CC3636380E4C /* Resources */,
+			);
+			path = TVApp;
+			sourceTree = "<group>";
+		};
+		E8C99F16A1E3C7FC8E3AC4FC /* EPGGuide */ = {
+			isa = PBXGroup;
+			children = (
+				4D7C2237394F960B2A3AE268 /* EPGGuideView.swift */,
+			);
+			path = EPGGuide;
+			sourceTree = "<group>";
+		};
+		F0C42FC44B1E2D24994C0752 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				52B12918486ABAB1764119A7 /* ErrorView.swift */,
+				BF6557FA8012AE2B942A0936 /* LoadingView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		F4C62729A6C8B9ECFC196AD9 /* Player */ = {
+			isa = PBXGroup;
+			children = (
+				D0459D31CF5D33A4BEB16436 /* PlaybackAudioSession.swift */,
+				7942AC200CC435BC71341A09 /* StreamMetadataFormatter.swift */,
+				181D5BE8CBD8B571CBCF6F67 /* VLCPlaybackConfiguration.swift */,
+			);
+			path = Player;
+			sourceTree = "<group>";
+		};
+		F6D51A4A7B6E6F4F7E9BD899 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				D66C83637C357D448D320AE8 /* Casting */,
+				25C3E3CC414D0300CE1527FC /* Guide */,
+				CEA14D2722A99118DDDE6413 /* Onboarding */,
+				11595BE28193A275B0528B93 /* Player */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		F9284E7F45356DD170DD8F13 /* iOSApp */ = {
+			isa = PBXGroup;
+			children = (
+				160E3ADBFB9DE6F542C28DDF /* App */,
+				F6D51A4A7B6E6F4F7E9BD899 /* Features */,
+				D41BBC0468DD68D837A314C8 /* Resources */,
+			);
+			path = iOSApp;
+			sourceTree = "<group>";
+		};
+		FE07B8B6B9C067BD025280F9 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				E8C99F16A1E3C7FC8E3AC4FC /* EPGGuide */,
+				25E7DCCDD5161F9F3881DBBF /* Onboarding */,
+				635C925A62ABB75AF2988925 /* Player */,
 			);
 			path = Features;
 			sourceTree = "<group>";
@@ -268,14 +488,32 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		69AAC664CC220C9882AC6953 /* TunerGrid */ = {
+		3A265513F558749F4F6C48C3 /* TunerGridUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AAF39D9FA1E77EBD1CB37121 /* Build configuration list for PBXNativeTarget "TunerGrid" */;
+			buildConfigurationList = 036EC5B5C5EFD3117BC79BFC /* Build configuration list for PBXNativeTarget "TunerGridUITests" */;
 			buildPhases = (
-				1E8BBE9224389D6CEEC54900 /* Sources */,
-				08E82A7C436077115742E8CE /* Resources */,
-				DD5E6824FFCB1260EF01229B /* Frameworks */,
-				54FE25126629262228719A0F /* Embed Frameworks */,
+				D311E162AD46ED71CFB10AFC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				513400DA926DB3E48D8FE0ED /* PBXTargetDependency */,
+			);
+			name = TunerGridUITests;
+			packageProductDependencies = (
+			);
+			productName = TunerGridUITests;
+			productReference = 8624A42A6652D4FA1D95F137 /* TunerGridUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		961D099579963E175EC10ECF /* TunerGrid */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6BF062FD07F1132876D5FB83 /* Build configuration list for PBXNativeTarget "TunerGrid" */;
+			buildPhases = (
+				4AB6DBC42EC1BE659338F2AA /* Sources */,
+				D55D643FF4B7BAA039F090EC /* Resources */,
+				4468E4BF9FB9F69993134FD6 /* Frameworks */,
+				73D040B1EE2D96F6DC56213C /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -285,163 +523,283 @@
 			packageProductDependencies = (
 			);
 			productName = TunerGrid;
-			productReference = 3094E0796AE5EE5923145F24 /* TunerGrid.app */;
+			productReference = FB94ADCA9E3F2A64C989F705 /* TunerGrid.app */;
 			productType = "com.apple.product-type.application";
 		};
-		F4B8CAEE6864D2FEBD1D551F /* TunerGridTests */ = {
+		A0BFDC6DB6E96C6469CE751E /* TunerGridiOS */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 42E851708A4C30561E59419C /* Build configuration list for PBXNativeTarget "TunerGridTests" */;
+			buildConfigurationList = 2C3810A42C05C6ABC2D58107 /* Build configuration list for PBXNativeTarget "TunerGridiOS" */;
 			buildPhases = (
-				16D2442DB6A7D46873787122 /* Sources */,
+				ECC68EC856B7CFA4B4EF9BD1 /* Sources */,
+				7979E490ED7C592C0D74741F /* Resources */,
+				67DDC3BA730FEA629E841875 /* Frameworks */,
+				939FF86F8552CDF765F9D553 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				71ADB30E632B84D9CD811A68 /* PBXTargetDependency */,
+			);
+			name = TunerGridiOS;
+			packageProductDependencies = (
+				982402D0C2C2271B4233563F /* GoogleCast */,
+			);
+			productName = TunerGridiOS;
+			productReference = AF4595C5C4AEC4193C6AC207 /* TunerGridiOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		DE73C9E963B18502DCF45396 /* TunerGridTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F3C8730BCECDCDFC1D5ED7B4 /* Build configuration list for PBXNativeTarget "TunerGridTests" */;
+			buildPhases = (
+				CE8A67C6A235B78FCB93A7FD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E36E77E63E0F2C5124FE99CB /* PBXTargetDependency */,
 			);
 			name = TunerGridTests;
 			packageProductDependencies = (
 			);
 			productName = TunerGridTests;
-			productReference = 8683CEB790BA88F7EBE7B9C6 /* TunerGridTests.xctest */;
+			productReference = E39511A292AF253F32341369 /* TunerGridTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		F7556227D84DC51825D881CB /* TunerGridUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A338B965FF84F4B1C84A60AE /* Build configuration list for PBXNativeTarget "TunerGridUITests" */;
-			buildPhases = (
-				B35D6CCB053004ADB06D9EAA /* Sources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				9BA09E32E862EA6EF8DB72D1 /* PBXTargetDependency */,
-			);
-			name = TunerGridUITests;
-			packageProductDependencies = (
-			);
-			productName = TunerGridUITests;
-			productReference = 6EB197C95AB03EC863B4DEB7 /* TunerGridUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		0C664784FB355EB4499D9353 /* Project object */ = {
+		4CBD780267201AB497159A57 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
-					69AAC664CC220C9882AC6953 = {
+					3A265513F558749F4F6C48C3 = {
+						DevelopmentTeam = 5C429WXXK5;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 961D099579963E175EC10ECF;
+					};
+					961D099579963E175EC10ECF = {
 						DevelopmentTeam = 5C429WXXK5;
 						ProvisioningStyle = Automatic;
 					};
-					F4B8CAEE6864D2FEBD1D551F = {
+					A0BFDC6DB6E96C6469CE751E = {
 						DevelopmentTeam = 5C429WXXK5;
 						ProvisioningStyle = Automatic;
 					};
-					F7556227D84DC51825D881CB = {
+					DE73C9E963B18502DCF45396 = {
 						DevelopmentTeam = 5C429WXXK5;
 						ProvisioningStyle = Automatic;
-						TestTargetID = 69AAC664CC220C9882AC6953;
 					};
 				};
 			};
-			buildConfigurationList = A0774DB3040F347E5A0E76E0 /* Build configuration list for PBXProject "TunerGrid" */;
+			buildConfigurationList = 65292EC0607231CF5C850E90 /* Build configuration list for PBXProject "TunerGrid" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
 				en,
 			);
-			mainGroup = 8E3E6227DFE5658B30FC8DF5;
+			mainGroup = 4F3747EE0BE0D89CF2A20379;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D8F234696E42731F8BDF57D3 /* XCRemoteSwiftPackageReference "google-cast-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = 8121E802D5891C7027300D14 /* Products */;
+			productRefGroup = BA0077018D91148B6354994E /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				69AAC664CC220C9882AC6953 /* TunerGrid */,
-				F4B8CAEE6864D2FEBD1D551F /* TunerGridTests */,
-				F7556227D84DC51825D881CB /* TunerGridUITests */,
+				961D099579963E175EC10ECF /* TunerGrid */,
+				DE73C9E963B18502DCF45396 /* TunerGridTests */,
+				3A265513F558749F4F6C48C3 /* TunerGridUITests */,
+				A0BFDC6DB6E96C6469CE751E /* TunerGridiOS */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		08E82A7C436077115742E8CE /* Resources */ = {
+		7979E490ED7C592C0D74741F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				92B8A4FF10C179A4189819EA /* Assets.xcassets in Resources */,
+				1A5ED7C7DA0362212E555032 /* Assets.xcassets in Resources */,
+				68794CBD92A5E4BAA1421B82 /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D55D643FF4B7BAA039F090EC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				16759429091E3008B5CE427A /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		16D2442DB6A7D46873787122 /* Sources */ = {
+		4AB6DBC42EC1BE659338F2AA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				ED25498A2955A144C55C3F64 /* ChannelListViewModelTests.swift in Sources */,
-				5D5003A63C4482EA10EFF759 /* DispatcharrClientTests.swift in Sources */,
-				100000000000000000000010 /* EPGScheduleTests.swift in Sources */,
-				ACA3A65C16235B1AE55D8F6B /* MockURLProtocol.swift in Sources */,
+				6785306059E7E2751DB0B13E /* AppRootView.swift in Sources */,
+				9DB12173E3B8CB7683863786 /* AuthManager.swift in Sources */,
+				A207164965B8F2315C0174F9 /* Channel.swift in Sources */,
+				145D55062B5DC825E29BA6AB /* DispatcharrClient.swift in Sources */,
+				90652B88750A4DBDBCD861D6 /* DispatcharrError.swift in Sources */,
+				704368AC4FD4DE4507A28220 /* EPGGuideView.swift in Sources */,
+				824B77B39F184C82440CDEA7 /* EPGGuideViewModel.swift in Sources */,
+				2A112E2F08CB82AE8A213569 /* EPGProgram.swift in Sources */,
+				3832544209741C1F56542BA3 /* EPGSchedule.swift in Sources */,
+				7E6A79EA2CE5B08E47ADB894 /* EPGTimeFormatting.swift in Sources */,
+				3BD0795A57FFAD15418FAC0D /* Endpoints.swift in Sources */,
+				2AA455AD6A31F494C6F1A2F8 /* ErrorView.swift in Sources */,
+				08E1A41D1A7D6ED405F09EBE /* HTTPClient.swift in Sources */,
+				12FBA7DE69602695E63A4EC9 /* LoadingView.swift in Sources */,
+				FCB774DDF256AB644A298CFF /* OnboardingView.swift in Sources */,
+				42579F5678CBAB095AB8C8F5 /* PlaybackAudioSession.swift in Sources */,
+				5A11B8EF295F513C76EB0808 /* PlayerHUDViews.swift in Sources */,
+				64019F6376948C001E904631 /* PlayerView.swift in Sources */,
+				30A209180FB388AB796A9F3C /* StreamMetadataFormatter.swift in Sources */,
+				D65DC14188A018BF1208FAFB /* TVStyle.swift in Sources */,
+				A8915781B281709AF9ADF7E8 /* TunerGridTVApp.swift in Sources */,
+				46B6C83CDCDC3BCD1A491EAB /* VLCPlaybackConfiguration.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		1E8BBE9224389D6CEEC54900 /* Sources */ = {
+		CE8A67C6A235B78FCB93A7FD /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0F34A663EBF5A7C04F959E83 /* AppRootView.swift in Sources */,
-				C033B2712F3A70766FC73F74 /* AuthManager.swift in Sources */,
-				69754B4A0E032E762BB42FE2 /* Channel.swift in Sources */,
-				78B6846C5B4A6F93B6F90C04 /* DispatcharrClient.swift in Sources */,
-				4A2B7910B2DC467FA135DC39 /* DispatcharrError.swift in Sources */,
-				896161A56D965B1B260FF4B6 /* TunerGridApp.swift in Sources */,
-				FEA8B7329E3EE145025E904E /* EPGGuideView.swift in Sources */,
-				100000000000000000000004 /* EPGSchedule.swift in Sources */,
-				5611520E149AEC7C36C3A605 /* EPGProgram.swift in Sources */,
-				3573036992A48614D0235724 /* Endpoints.swift in Sources */,
-				2AAB0353EB0EAC233B57FC1A /* ErrorView.swift in Sources */,
-				69B29A22E0736E03AC44208A /* HTTPClient.swift in Sources */,
-				0ED2E4E3DC6E102D305EEEE5 /* LoadingView.swift in Sources */,
-				CCF1318FCA9360BC641E07ED /* OnboardingView.swift in Sources */,
-				100000000000000000000006 /* PlayerHUDViews.swift in Sources */,
-				24FBED493D403B7530392E9A /* PlayerView.swift in Sources */,
-				100000000000000000000008 /* StreamMetadataFormatter.swift in Sources */,
-				100000000000000000000002 /* TVStyle.swift in Sources */,
+				197B926D7D931EEB87A37E3F /* ChannelListViewModelTests.swift in Sources */,
+				3FC1BB4F32F9A7910B3A67F6 /* DispatcharrClientTests.swift in Sources */,
+				198FA30A047B66364793E514 /* EPGScheduleTests.swift in Sources */,
+				282AE94E646E0FD5E8A4C711 /* MockURLProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B35D6CCB053004ADB06D9EAA /* Sources */ = {
+		D311E162AD46ED71CFB10AFC /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9BF7D2E8B2DF97B671A4D74E /* TunerGridUITests.swift in Sources */,
+				1FB1193238F6B346C58532C4 /* TunerGridUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		ECC68EC856B7CFA4B4EF9BD1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D5F43830AEC7E2BA85E50294 /* AuthManager.swift in Sources */,
+				DEAD287BB23138EE06DBC24A /* Channel.swift in Sources */,
+				10FB4B2290EF897D9DE2E1D6 /* ChromecastManager.swift in Sources */,
+				75B50593FA8D066206557B79 /* DispatcharrClient.swift in Sources */,
+				9DDCAFA084D37EF35E8A400C /* DispatcharrError.swift in Sources */,
+				60F3F4FC7925B9E700008721 /* EPGGuideViewModel.swift in Sources */,
+				5293917AE917A8B7257E0348 /* EPGProgram.swift in Sources */,
+				81C64132FE900731350B284F /* EPGSchedule.swift in Sources */,
+				722BC5BBFDF1753019B8D40D /* EPGTimeFormatting.swift in Sources */,
+				3CEAF79D8E90191A3B7C4766 /* Endpoints.swift in Sources */,
+				449B71733CECA843326B59DF /* ErrorView.swift in Sources */,
+				B59A8F805A16AAC81B8795B0 /* HTTPClient.swift in Sources */,
+				C0A46119A743676B9D1688EF /* IOSGuideView.swift in Sources */,
+				0B2CD17ED8F41E625163C079 /* IOSOnboardingView.swift in Sources */,
+				815CA216C2B3DA3170646D92 /* IOSPlayerView.swift in Sources */,
+				BD0640A5D0B8DCB1927E2C4E /* IOSRootView.swift in Sources */,
+				D9FEF8CDB9684D1406822881 /* LoadingView.swift in Sources */,
+				74B70C6D23771DF16F9B0868 /* PlaybackAudioSession.swift in Sources */,
+				D9C3AB358D2BF7FD3D9D4744 /* StreamMetadataFormatter.swift in Sources */,
+				9885E62AFFF7B89E4485DF3B /* TunerGridiOSApp.swift in Sources */,
+				5AA33144DCBE8862DF75AB69 /* VLCPlaybackConfiguration.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		71ADB30E632B84D9CD811A68 /* PBXTargetDependency */ = {
+		513400DA926DB3E48D8FE0ED /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 69AAC664CC220C9882AC6953 /* TunerGrid */;
-			targetProxy = D5A36607F9AC393ADC5E5D2E /* PBXContainerItemProxy */;
+			target = 961D099579963E175EC10ECF /* TunerGrid */;
+			targetProxy = FE35CB24E2259D52DD7E6DC1 /* PBXContainerItemProxy */;
 		};
-		9BA09E32E862EA6EF8DB72D1 /* PBXTargetDependency */ = {
+		E36E77E63E0F2C5124FE99CB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 69AAC664CC220C9882AC6953 /* TunerGrid */;
-			targetProxy = D44F94E18B1784804AB5A3A4 /* PBXContainerItemProxy */;
+			target = 961D099579963E175EC10ECF /* TunerGrid */;
+			targetProxy = 21192FB9A58B5DA0DDE6D02F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		0A798ECC252E04EA7B32DD03 /* Release */ = {
+		21C3DD1636C2D9C398A634D9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Carthage/Build\"",
+				);
+				INFOPLIST_FILE = Apps/TVApp/Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGrid;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		403BB9AF2228CE952C03C614 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Carthage/Build\"",
+				);
+				INFOPLIST_FILE = Apps/iOSApp/Config/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGridiOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5F817DF84B98795F9057ABD2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Carthage/Build\"",
+				);
+				INFOPLIST_FILE = Apps/TVApp/Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGrid;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+		5FA2AA211DA8CA195EA69F58 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -451,15 +809,101 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGridTests;
+				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGridUITests;
 				SDKROOT = appletvos;
 				TARGETED_DEVICE_FAMILY = 3;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TunerGrid.app/TunerGrid";
+				TEST_TARGET_NAME = TunerGrid;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		AC73BB1A5BB1F9DFA0ACA0A5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"Carthage/Build\"",
+				);
+				INFOPLIST_FILE = Apps/iOSApp/Config/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-lc++",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGridiOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AED47DBBA7FC2FE32A1B7CFB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 5C429WXXK5;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 5.9;
 				TVOS_DEPLOYMENT_TARGET = 17.0;
 			};
 			name = Release;
 		};
-		3527C0FD234FB9256A491497 /* Debug */ = {
+		C03B070E0F9C528A8A5BAA7C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -513,11 +957,11 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = appletvos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -526,107 +970,7 @@
 			};
 			name = Debug;
 		};
-		3751749CB3459F5530D52A33 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_STYLE = Automatic;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 5C429WXXK5;
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = appletvos;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_STRICT_CONCURRENCY = complete;
-				SWIFT_VERSION = 5.9;
-				TVOS_DEPLOYMENT_TARGET = 17.0;
-			};
-			name = Release;
-		};
-		4467B0004EFE50FE0D0929D8 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
-				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"\"Carthage/Build\"",
-				);
-				INFOPLIST_FILE = TunerGrid/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGrid;
-				SDKROOT = appletvos;
-				TARGETED_DEVICE_FAMILY = 3;
-				TVOS_DEPLOYMENT_TARGET = 17.0;
-			};
-			name = Debug;
-		};
-		4BA068EC73059C9082DADA44 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGridUITests;
-				SDKROOT = appletvos;
-				TARGETED_DEVICE_FAMILY = 3;
-				TEST_TARGET_NAME = TunerGrid;
-				TVOS_DEPLOYMENT_TARGET = 17.0;
-			};
-			name = Release;
-		};
-		5A03D8C8C62330DF6FCF4765 /* Debug */ = {
+		D34412BEAD02D476B0BEEA53 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -644,29 +988,25 @@
 			};
 			name = Debug;
 		};
-		A0064749F84970557748CD22 /* Release */ = {
+		E33E6E5A44C1EC2B6E69EC2F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
-				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"\"Carthage/Build\"",
-				);
-				INFOPLIST_FILE = TunerGrid/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGrid;
+				PRODUCT_BUNDLE_IDENTIFIER = io.paratek.TunerGridTests;
 				SDKROOT = appletvos;
 				TARGETED_DEVICE_FAMILY = 3;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TunerGrid.app/TunerGrid";
 				TVOS_DEPLOYMENT_TARGET = 17.0;
 			};
 			name = Release;
 		};
-		B03AF7C6C654D0855437C1E3 /* Debug */ = {
+		F38F45A9B5436CB4714B1B67 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -682,48 +1022,76 @@
 				TEST_TARGET_NAME = TunerGrid;
 				TVOS_DEPLOYMENT_TARGET = 17.0;
 			};
-			name = Debug;
+			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		42E851708A4C30561E59419C /* Build configuration list for PBXNativeTarget "TunerGridTests" */ = {
+		036EC5B5C5EFD3117BC79BFC /* Build configuration list for PBXNativeTarget "TunerGridUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				5A03D8C8C62330DF6FCF4765 /* Debug */,
-				0A798ECC252E04EA7B32DD03 /* Release */,
+				5FA2AA211DA8CA195EA69F58 /* Debug */,
+				F38F45A9B5436CB4714B1B67 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		A0774DB3040F347E5A0E76E0 /* Build configuration list for PBXProject "TunerGrid" */ = {
+		2C3810A42C05C6ABC2D58107 /* Build configuration list for PBXNativeTarget "TunerGridiOS" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3527C0FD234FB9256A491497 /* Debug */,
-				3751749CB3459F5530D52A33 /* Release */,
+				AC73BB1A5BB1F9DFA0ACA0A5 /* Debug */,
+				403BB9AF2228CE952C03C614 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		A338B965FF84F4B1C84A60AE /* Build configuration list for PBXNativeTarget "TunerGridUITests" */ = {
+		65292EC0607231CF5C850E90 /* Build configuration list for PBXProject "TunerGrid" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				B03AF7C6C654D0855437C1E3 /* Debug */,
-				4BA068EC73059C9082DADA44 /* Release */,
+				C03B070E0F9C528A8A5BAA7C /* Debug */,
+				AED47DBBA7FC2FE32A1B7CFB /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		AAF39D9FA1E77EBD1CB37121 /* Build configuration list for PBXNativeTarget "TunerGrid" */ = {
+		6BF062FD07F1132876D5FB83 /* Build configuration list for PBXNativeTarget "TunerGrid" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				4467B0004EFE50FE0D0929D8 /* Debug */,
-				A0064749F84970557748CD22 /* Release */,
+				21C3DD1636C2D9C398A634D9 /* Debug */,
+				5F817DF84B98795F9057ABD2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F3C8730BCECDCDFC1D5ED7B4 /* Build configuration list for PBXNativeTarget "TunerGridTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D34412BEAD02D476B0BEEA53 /* Debug */,
+				E33E6E5A44C1EC2B6E69EC2F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D8F234696E42731F8BDF57D3 /* XCRemoteSwiftPackageReference "google-cast-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SRGSSR/google-cast-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 4.8.4;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		982402D0C2C2271B4233563F /* GoogleCast */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D8F234696E42731F8BDF57D3 /* XCRemoteSwiftPackageReference "google-cast-sdk" */;
+			productName = GoogleCast;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = 0C664784FB355EB4499D9353 /* Project object */;
+	rootObject = 4CBD780267201AB497159A57 /* Project object */;
 }
