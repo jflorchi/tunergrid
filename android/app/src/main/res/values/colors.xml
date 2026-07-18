@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background (matches TV.bg RGB 0.051,0.071,0.094) -->
+    <color name="tv_bg_opaque">#0D1218</color>
+    <color name="tv_accent">#2DD4BF</color>
+    <color name="ic_launcher_background">#0D1218</color>
+</resources>
